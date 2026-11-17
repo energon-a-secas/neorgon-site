@@ -1,5 +1,12 @@
-// Antenne uses the published feed and local catalog artwork. Mobile loads on demand.
-// No iframe or remote favicon service: the hub owns its small, accessible view.
+// Antenne uses the published feed and local catalog artwork. No iframe or remote
+// favicon service: the hub owns its small, accessible view.
+//
+// A dock on every screen size, opened on click; it never opens itself. On a
+// desktop the feed is read after idle so the dock can carry a "New" mark, and
+// only when the newest story is under MARK_DAYS old, newer than the visitor's
+// previous visit, and not yet opened. Phones read the feed only on a tap, so
+// they never pay for a mark. The hub's own fixes stay out of the front door:
+// they are news about this page, not about the tools.
 (function () {
   'use strict';
   if (window.__neoDispatchPopup) return;
@@ -15,6 +22,12 @@
   var local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   var BASE = local ? 'http://localhost:8873/' : 'https://antenne.neorgon.com/';
   var desktop = window.matchMedia('(min-width: 900px)');
+  var MARK_DAYS = 14;
+  // The previous visit is fixed once per browsing session: the date the last
+  // session started, kept in localStorage and read once into sessionStorage, so
+  // a reload does not count as a visit and clear a mark nobody has seen.
+  var VISIT_KEY = 'neorgon-dispatch-visit';
+  var PREV_KEY = 'neorgon-dispatch-prev';
   var kinds = {
     launch: { label: 'Launch', path: 'M3 6l9-4 9 4v12l-9 4-9-4V6zm0 0l9 4 9-4M12 10v12M7.5 4l9 4' },
     feature: { label: 'Feature', path: 'M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6L12 3z' },
@@ -33,6 +46,26 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + kinds[kind].path + '"/></svg>';
   }
 
+  function today() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function previousVisit() {
+    try {
+      var prev = sessionStorage.getItem(PREV_KEY);
+      if (prev !== null) return prev || null;
+      var stored = localStorage.getItem(VISIT_KEY) || '';
+      sessionStorage.setItem(PREV_KEY, stored);
+      localStorage.setItem(VISIT_KEY, today());
+      return stored || null;
+    } catch (e) { return null; /* Storage is optional. */ }
+  }
+
+  // The hub's own fixes are news about this page, not about the tools.
+  function aboutTheTools(p) {
+    return !(p.kind === 'fix' && p.site === 'neorgon-site');
+  }
+
   // Validate the fields this view uses; feed text is always assigned as text.
   function normalize(doc) {
     var seen = new Set();
@@ -45,7 +78,7 @@
       if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== p.date || seen.has(p.id)) return false;
       seen.add(p.id);
       return true;
-    }).sort(function (a, b) {
+    }).filter(aboutTheTools).sort(function (a, b) {
       return a.date === b.date ? b.id.localeCompare(a.id) : b.date.localeCompare(a.date);
     }).slice(0, 3);
   }
@@ -179,8 +212,8 @@
       content.appendChild(list);
       return;
     }
-    var message = feedState === 'error' ? 'Fleet news is unavailable right now.'
-      : feedState === 'empty' ? 'No fleet news yet. Check back soon.' : 'Loading fleet news…';
+    var message = feedState === 'error' ? 'Antenne’s news is unavailable right now.'
+      : feedState === 'empty' ? 'No news on Antenne yet.' : 'Loading the news…';
     var state = node('div', 'dispatch-pop__state');
     state.appendChild(node('p', '', message));
     if (feedState === 'error' || feedState === 'empty') {
@@ -220,17 +253,28 @@
     return pending;
   }
 
+  function remember() {
+    if (!edition) return;
+    try { localStorage.setItem(KEY, edition); } catch (e) { /* Storage is optional. */ }
+  }
+
   function openBulletin() {
     interacted = true;
     show(true);
-    if (feedState === 'idle' || feedState === 'error') loadFeed();
+    if (feedState === 'idle' || feedState === 'error') {
+      loadFeed().then(function () { remember(); mark(false); });
+    } else {
+      remember();
+      mark(false);
+    }
   }
 
   function showDock() {
     if (!dock) {
       dock = node('button', 'dispatch-dock');
       dock.type = 'button';
-      dock.setAttribute('aria-label', 'Open Antenne fleet news');
+      dock.setAttribute('aria-label', 'Antenne news');
+      dock.setAttribute('aria-controls', 'dispatch-bulletin');
       accentInto(dock);
       dock.innerHTML = satSvg('dispatch-dock__sat', 20) + '<span>Antenne</span>';
       dock.addEventListener('click', openBulletin);
@@ -240,12 +284,36 @@
     dock.setAttribute('aria-expanded', 'false');
   }
 
+  // The mark is a word as well as a dot, so it is never said by colour alone,
+  // and it is part of the dock's accessible name.
+  function mark(on) {
+    if (!dock) return;
+    var pill = dock.querySelector('.dispatch-dock__new');
+    if (on && !pill) {
+      pill = node('span', 'dispatch-dock__new', 'New');
+      dock.appendChild(pill);
+    } else if (!on && pill) {
+      pill.remove();
+    }
+    dock.classList.toggle('dispatch-dock--new', !!on);
+    dock.setAttribute('aria-label', on ? 'Antenne news, new story' : 'Antenne news');
+  }
+
+  function shouldMark(prev) {
+    if (feedState !== 'ready' || !posts.length) return false;
+    var seen;
+    try { seen = localStorage.getItem(KEY); } catch (e) { /* Storage is optional. */ }
+    if (seen === edition) return false;
+    var newest = posts[0];
+    var age = (Date.now() - new Date(newest.date + 'T12:00:00Z').getTime()) / 86400000;
+    if (age > MARK_DAYS) return false;
+    return !prev || newest.date > prev;
+  }
+
   function dismiss(options) {
     options = options || {};
     interacted = true;
-    if (edition && options.remember !== false) {
-      try { localStorage.setItem(KEY, edition); } catch (e) { /* Storage is optional. */ }
-    }
+    if (options.remember !== false) remember();
     if (popup) popup.remove();
     popup = null;
     showDock();
@@ -259,17 +327,17 @@
     if (dock) { dock.hidden = true; dock.setAttribute('aria-expanded', 'true'); }
     popup = node('aside', 'dispatch-pop');
     popup.id = 'dispatch-bulletin';
-    popup.setAttribute('aria-label', 'Antenne fleet news');
+    popup.setAttribute('aria-label', 'Antenne news');
     accentInto(popup);
     var bar = node('div', 'dispatch-pop__bar');
     var label = node('a', 'dispatch-pop__label');
     label.href = BASE;
     label.target = '_blank';
     label.rel = 'noopener noreferrer';
-    label.innerHTML = satSvg('dispatch-pop__sat', 22) + '<span><strong>Antenne</strong><span class="dispatch-pop__subtitle">Fleet news</span></span>';
+    label.innerHTML = satSvg('dispatch-pop__sat', 22) + '<span><strong>Antenne</strong><span class="dispatch-pop__subtitle">What shipped</span></span>';
     var close = node('button', 'dispatch-pop__close', '×');
     close.type = 'button';
-    close.setAttribute('aria-label', 'Dismiss fleet news');
+    close.setAttribute('aria-label', 'Close the news');
     close.addEventListener('click', function () { dismiss(); });
     bar.appendChild(label);
     bar.appendChild(close);
@@ -282,7 +350,7 @@
     footer.href = BASE;
     footer.target = '_blank';
     footer.rel = 'noopener noreferrer';
-    footer.appendChild(node('span', '', 'All fleet news'));
+    footer.appendChild(node('span', '', 'All news on Antenne'));
     var arrow = node('span', '', '↗');
     arrow.setAttribute('aria-hidden', 'true');
     footer.appendChild(arrow);
@@ -295,18 +363,14 @@
   }
 
   function boot() {
-    // Phones get an entry point immediately; the feed waits for an explicit tap.
-    if (!desktop.matches) { showDock(); return; }
+    var prev = previousVisit();
+    showDock();
+    // Phones: the feed waits for an explicit tap. Desktops read it after idle,
+    // only to decide the mark; a failed or empty feed simply leaves no mark.
+    if (!desktop.matches) return;
     loadFeed().then(function () {
-      if (!desktop.matches) { if (!popup) showDock(); return; }
-      if (interacted) return;
-      // A failed or empty feed still leaves the dock, so the bulletin never
-      // vanishes without a trace; the dock opens it on the retry state.
-      if (feedState !== 'ready') { showDock(); return; }
-      var seen;
-      try { seen = localStorage.getItem(KEY); } catch (e) { /* Storage is optional. */ }
-      if (seen === edition) showDock();
-      else show(false);
+      if (interacted || popup) return;
+      mark(shouldMark(prev));
     });
   }
 
@@ -317,8 +381,9 @@
     }
     if (!popup) showDock();
   });
+  // Opened on purpose, closed the same way on every size: a press outside it.
   document.addEventListener('pointerdown', function (event) {
-    if (popup && !desktop.matches && !popup.contains(event.target) &&
+    if (popup && !popup.contains(event.target) &&
         (!dock || !dock.contains(event.target))) dismiss({ focus: false });
   });
 

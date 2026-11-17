@@ -115,9 +115,21 @@
 .dispatch-story__link:hover .dispatch-story__arrow { transform: translate(1px, -1px); }
 .dispatch-pop__footer { display: flex; justify-content: space-between; padding: 13px 18px; border-top: 1px solid var(--dispatch-line); color: var(--dispatch-muted); text-decoration: none; font-size: .73rem; font-weight: 600; }
 .dispatch-pop__footer:hover { background: oklch(80% .03 255 / .05); color: inherit; }
-.dispatch-dock { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 14px; cursor: pointer; font-size: .75rem; font-weight: 600; }
+.dispatch-dock { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 14px; cursor: pointer; font-size: .8125rem; font-weight: 600; }
 .dispatch-dock:hover { border-color: var(--pop-accent); }
 .dispatch-dock[hidden] { display: none; }
+/* Fresh news since the last visit: a word, not only a colour (dispatch-popup.js). */
+.dispatch-dock__new {
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: oklch(18% .03 255);
+  background: color-mix(in oklch, var(--pop-accent) 55%, oklch(96% .012 255));
+}
+.dispatch-dock--new { border-color: color-mix(in oklch, var(--pop-accent) 60%, transparent); }
 .dispatch-pop :is(a, button):focus-visible, .dispatch-dock:focus-visible { outline: 2px solid color-mix(in oklch, var(--pop-accent) 65%, oklch(96% .012 255)); outline-offset: 3px; }
 @keyframes dispatch-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .dispatch-pop__state { padding: 28px 20px; color: var(--dispatch-muted); font-size: .85rem; line-height: 1.6; }

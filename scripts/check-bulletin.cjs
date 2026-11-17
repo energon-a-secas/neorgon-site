@@ -29,44 +29,79 @@ function check(value, message) { assert.ok(value, message); checks++; }
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/data/posts.json', route => route.fulfill({ json: feed, headers: { 'access-control-allow-origin': '*' } }));
-    const ready = () => page.locator('.dispatch-pop, .dispatch-dock').first().waitFor();
+    const dock = () => page.locator('.dispatch-dock');
+    // Since the 2026-11-14 design pass the bulletin is a dock on every screen
+    // size and never opens itself: a visitor opens it.
+    const ready = async () => { await dock().waitFor(); await page.waitForTimeout(600); };
+    const open = async () => { await dock().click(); await page.locator('.dispatch-story, .dispatch-pop__state').first().waitFor(); };
     await prepareLocalWebkit(page);
     await page.goto(base);
     await ready();
+    check(await page.locator('.dispatch-pop').count() === 0, 'the bulletin does not open itself');
+    check(await dock().locator('.dispatch-dock__new').count() === 0, 'a story older than two weeks leaves no mark');
+    await open();
     check(await page.locator('.dispatch-story').count() === 3, 'three latest stories');
     check(await page.locator('.dispatch-story__art .card-site-icon').count() === 3, 'catalog artwork reused');
     check(await page.locator('.dispatch-kind--fix svg').count() === 1, 'fix badge rendered');
     check(await page.locator('.dispatch-kind--launch svg').count() === 1, 'launch badge rendered');
     check(await page.locator('.dispatch-pop iframe').count() === 0, 'no embedded document');
     check(await page.locator('.dispatch-pop').evaluate(el => getComputedStyle(el).animationName) === 'none', 'reduced motion');
-    await page.getByRole('button', { name: 'Dismiss fleet news' }).click();
-    check(await page.locator('.dispatch-dock').evaluate(el => document.activeElement === el), 'dismiss restores focus');
+    check(await page.locator('.dispatch-pop__close').evaluate(el => document.activeElement === el), 'opening moves keyboard focus');
+    await page.getByRole('button', { name: 'Close the news' }).click();
+    check(await dock().evaluate(el => document.activeElement === el), 'closing restores focus');
     await page.reload(); await ready();
-    check(await page.locator('.dispatch-pop').count() === 0, 'seen edition stays collapsed');
-    await page.locator('.dispatch-dock').click();
-    check(await page.locator('.dispatch-pop__close').evaluate(el => document.activeElement === el), 'reopen moves keyboard focus');
+    check(await page.locator('.dispatch-pop').count() === 0, 'stays closed after a reload');
+    await open();
     await page.keyboard.press('Escape');
     check(await page.locator('.dispatch-pop').count() === 0, 'Escape dismisses');
+    await open();
+    await page.locator('#heroSearch').click();
+    check(await page.locator('.dispatch-pop').count() === 0, 'a press outside closes it on a desktop too');
     feed.posts.unshift(story('z', 'note'));
     await page.reload(); await ready();
-    check(await page.locator('.dispatch-story__kind').first().textContent() === 'Note', 'same-day new story reopens');
+    await open();
+    check(await page.locator('.dispatch-story__kind').first().textContent() === 'Note', 'a new story leads');
     check(await page.locator('.dispatch-story').count() === 3, 'limit after new edition');
+    await page.keyboard.press('Escape');
+
+    // The hub's own fixes are news about this page, not about the tools.
+    feed = { posts: [story('hubfix', 'fix', { site: 'neorgon-site' }), story('tool', 'feature')] };
+    await page.reload(); await ready(); await open();
+    check(await page.locator('.dispatch-story').count() === 1, "the hub's own fixes stay out of the bulletin");
+    await page.keyboard.press('Escape');
+
+    // The mark: a fresh story, newer than the last visit, not yet opened.
+    const today = new Date().toISOString().slice(0, 10);
+    const fresh = await browser.newContext({ ...browserOptions, viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
+    const markPage = await fresh.newPage();
+    markPage.on('pageerror', e => errors.push(e.message));
+    await markPage.route('**/data/posts.json', route => route.fulfill({ json: { posts: [story('fresh', 'launch', { date: today })] }, headers: { 'access-control-allow-origin': '*' } }));
+    await prepareLocalWebkit(markPage);
+    await markPage.goto(base); await markPage.locator('.dispatch-dock__new').waitFor();
+    check(await markPage.locator('.dispatch-pop').count() === 0, 'a fresh story marks the dock without opening it');
+    check((await markPage.locator('.dispatch-dock').getAttribute('aria-label')).includes('new story'), 'the mark is in the accessible name');
+    await markPage.locator('.dispatch-dock').click(); await markPage.locator('.dispatch-story').first().waitFor();
+    await markPage.keyboard.press('Escape');
+    check(await markPage.locator('.dispatch-dock__new').count() === 0, 'opening clears the mark');
+    await markPage.reload(); await markPage.locator('.dispatch-dock').waitFor(); await markPage.waitForTimeout(800);
+    check(await markPage.locator('.dispatch-dock__new').count() === 0, 'a seen story stays unmarked');
+    await fresh.close();
 
     feed = { posts: [story('multi', 'feature', { site: 'runcible-site', links: [{ url: 'https://quiz.neorgon.com/' }, { url: 'https://rappel.neorgon.com/' }, { url: 'https://quiz.neorgon.com/?again=1' }, { url: 'https://unlisted.example/' }] })] };
-    await page.reload(); await ready();
+    await page.reload(); await ready(); await open();
     const sourceNames = await page.locator('.dispatch-story__source').allTextContents();
     check(sourceNames.length === 3, 'multi-tool stories deduplicate matching destinations');
     check(sourceNames[0] === 'Runcible' && sourceNames.includes('Quiz') && sourceNames.includes('Rappel'), 'primary tool leads the named source list');
     check(await page.locator('.dispatch-story__source .card-site-icon').count() === 3, 'every recognized source has local artwork');
     check(await page.locator('.dispatch-story a').count() === 1, 'multi-tool story remains one link');
     feed = { posts: [story('unknown-repository', 'note', { site: null, links: [{ url: 'https://github.com/unrelated/not-in-the-catalog' }] })] };
-    await page.reload(); await ready();
+    await page.reload(); await ready(); await open();
     check(await page.locator('.dispatch-story__source').count() === 0, 'an unrelated repository does not acquire a catalog identity');
     check(await page.locator('.dispatch-story__fallback').count() === 1, 'unrecognized sources keep the neutral satellite');
 
     const badTitle = '<img src=x onerror="window.injected=true">';
     feed = { posts: [null, {}, story('bad', 'unknown'), story('invalid-date', 'fix', { date: '2026-02-30' }), story('x', 'fix', { title: badTitle, site: null, links: [null, { url: 'javascript:alert(1)' }] }), story('x'), story('y', 'launch', { title: 'A'.repeat(250), site: null })] };
-    await page.reload(); await ready();
+    await page.reload(); await ready(); await open();
     check(await page.locator('.dispatch-story').count() === 2, 'invalid rows and duplicate IDs ignored');
     check(await page.locator('.dispatch-story__title').last().textContent() === badTitle, 'feed markup is literal text');
     check(await page.locator('.dispatch-story__copy img').count() === 0, 'no feed HTML injected');
@@ -80,7 +115,7 @@ function check(value, message) { assert.ok(value, message); checks++; }
     await page.locator('.dispatch-pop__footer').focus();
     check(await page.locator('.dispatch-pop__footer').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight), 'footer reachable on short viewport');
     await page.setViewportSize({ width: 390, height: 844 });
-    check(await page.locator('.dispatch-pop').isHidden(), 'desktop panel hides after resize');
+    check(await page.locator('.dispatch-pop').count() === 0, 'an open panel closes when the window narrows to a phone');
     await context.close();
 
     for (const width of [320, 390, 768]) {
@@ -139,7 +174,7 @@ function check(value, message) { assert.ok(value, message); checks++; }
     await storage.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('disabled'); }; Storage.prototype.getItem = () => { throw new Error('disabled'); }; });
     await storage.route('**/data/posts.json', route => route.fulfill({ json: { posts: [story('storage')] }, headers: { 'access-control-allow-origin': '*' } }));
     await prepareLocalWebkit(storage);
-    await storage.goto(base); await storage.locator('.dispatch-pop').waitFor();
+    await storage.goto(base); await storage.locator('.dispatch-dock').click(); await storage.locator('.dispatch-pop').waitFor();
     await storage.locator('.dispatch-pop__close').click();
     check(await storage.locator('.dispatch-dock').isVisible(), 'dismiss works without storage');
     await storage.close();
