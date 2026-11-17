@@ -46,6 +46,7 @@
   <script defer src="/js/neorgon-header.js"></script>
   <link rel="stylesheet" href="/css/neorgon-footer.css">
   <script defer src="/js/neorgon-footer.js"></script>
+  <link rel="stylesheet" href="/css/neorgon-parts.css">
 </head>
 <body class="cat-page-body">
 
@@ -79,8 +80,8 @@
   </header>
 
   <main class="cat-page sites-section" id="tools" data-cat="devops">
-    <nav class="cat-crumb" aria-label="Breadcrumb">
-      <a href="/?c=devops">Neorgon</a><span class="cat-crumb__sep" aria-hidden="true">/</span><span aria-current="page">DevOps</span>
+    <nav class="neo-crumb" aria-label="Breadcrumb">
+      <a href="/?c=devops">Neorgon</a><span class="neo-crumb__sep" aria-hidden="true">/</span><span aria-current="page">DevOps</span>
     </nav>
     <div class="cat-mast">
       <span class="cat-mast__icon" aria-hidden="true"><svg class="cat-mast__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5"/><path d="M12.5 15h4.5"/></svg></span>
@@ -91,25 +92,25 @@
         <li class="cat-item" style="--card-accent: #fbbf24"><a class="cat-item__link" href="https://infradrills.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/local-drills.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">Infra Drills</span></span><span class="cat-item__line">Real-world break-fix challenges for AWS, Kubernetes, and GitLab CI/CD.</span></span></a></li>
         <li class="cat-item" style="--card-accent: #facc15"><a class="cat-item__link" href="https://snippets.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/snippets.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">Snippets</span></span><span class="cat-item__line">Terminal commands for bash, git, macOS, and Windows.</span></span></a></li>
         <li class="cat-item" style="--card-accent: #f97316"><a class="cat-item__link" href="https://lockdown.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/lockdown.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">Lockdown</span></span><span class="cat-item__line">Scan any site for exposed endpoints, missing headers, and security gaps.</span></span></a></li>
-        <li class="cat-item" style="--card-accent: #f87171"><a class="cat-item__link" href="https://safeguard.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/safeguard.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">SafeGuard</span></span><span class="cat-item__line">Step-by-step guides to harden your Apple, Google, and mobile accounts.</span></span><span class="cat-item__facets"><span class="cat-item__facet">ES/EN</span></span></a></li>
+        <li class="cat-item" style="--card-accent: #f87171"><a class="cat-item__link" href="https://safeguard.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/safeguard.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">SafeGuard</span></span><span class="cat-item__line">Step-by-step guides to harden your Apple, Google, and mobile accounts.</span></span><span class="cat-item__facets"><span class="neo-chip neo-chip--facet">ES/EN</span></span></a></li>
         <li class="cat-item" style="--card-accent: #4f46e5"><a class="cat-item__link" href="https://echeance.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/echeance.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">Echeance</span></span><span class="cat-item__line">Credential inventory as one YAML file: expiry board, calendar, ICS reminders, and the renewal steps you forget.</span></span></a></li>
         <li class="cat-item" style="--card-accent: #2dd4bf"><a class="cat-item__link" href="https://jsonstudio.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/json-builder.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">JSON Studio</span></span><span class="cat-item__line">Build JSON by dragging blocks, explore datasets with filters and pivots, or scramble values for safe sharing.</span></span></a></li>
         <li class="cat-item" style="--card-accent: #c2904a"><a class="cat-item__link" href="https://doorman.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/doorman.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">Doorman</span></span><span class="cat-item__line">Scope the real cost of duplicating a vendor deliverable in-house, and price the invisible value you&#x27;d lose by firing the doorman.</span></span></a></li>
       </ul>
     <nav class="cat-others" aria-label="Categories">
       <ul>
-        <li><a href="/planning/" data-cat="planning"><span class="cat-icon" aria-hidden="true"></span>Planning</a></li>
-        <li><a href="/devops/" data-cat="devops" aria-current="page"><span class="cat-icon" aria-hidden="true"></span>DevOps</a></li>
-        <li><a href="/ai/" data-cat="ai"><span class="cat-icon" aria-hidden="true"></span>AI</a></li>
-        <li><a href="/studio/" data-cat="studio"><span class="cat-icon" aria-hidden="true"></span>Studio</a></li>
-        <li><a href="/ui-lab/" data-cat="ui-lab"><span class="cat-icon" aria-hidden="true"></span>UI Lab</a></li>
-        <li><a href="/careers/" data-cat="careers"><span class="cat-icon" aria-hidden="true"></span>Careers</a></li>
-        <li><a href="/learning/" data-cat="learning"><span class="cat-icon" aria-hidden="true"></span>Learning</a></li>
-        <li><a href="/crew/" data-cat="crew"><span class="cat-icon" aria-hidden="true"></span>Crew</a></li>
-        <li><a href="/play/" data-cat="play"><span class="cat-icon" aria-hidden="true"></span>Play</a></li>
-        <li><a href="/hobbies/" data-cat="hobbies"><span class="cat-icon" aria-hidden="true"></span>Hobbies</a></li>
-        <li><a href="/life/" data-cat="life"><span class="cat-icon" aria-hidden="true"></span>Life</a></li>
-        <li><a href="/neorgon/" data-cat="neorgon"><span class="cat-icon" aria-hidden="true"></span>Neorgon</a></li>
+        <li><a class="neo-chip neo-chip--category" href="/planning/" data-cat="planning"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Planning</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/devops/" data-cat="devops" aria-current="page"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">DevOps</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/ai/" data-cat="ai"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">AI</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/studio/" data-cat="studio"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Studio</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/ui-lab/" data-cat="ui-lab"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">UI Lab</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/careers/" data-cat="careers"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Careers</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/learning/" data-cat="learning"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Learning</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/crew/" data-cat="crew"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Crew</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/play/" data-cat="play"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Play</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/hobbies/" data-cat="hobbies"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Hobbies</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/life/" data-cat="life"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Life</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/neorgon/" data-cat="neorgon"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Neorgon</span></a></li>
       </ul>
     </nav>
   </main>

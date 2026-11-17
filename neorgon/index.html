@@ -46,6 +46,7 @@
   <script defer src="/js/neorgon-header.js"></script>
   <link rel="stylesheet" href="/css/neorgon-footer.css">
   <script defer src="/js/neorgon-footer.js"></script>
+  <link rel="stylesheet" href="/css/neorgon-parts.css">
 </head>
 <body class="cat-page-body">
 
@@ -79,15 +80,15 @@
   </header>
 
   <main class="cat-page sites-section" id="tools" data-cat="neorgon">
-    <nav class="cat-crumb" aria-label="Breadcrumb">
-      <a href="/?c=neorgon">Neorgon</a><span class="cat-crumb__sep" aria-hidden="true">/</span><span aria-current="page">Neorgon</span>
+    <nav class="neo-crumb" aria-label="Breadcrumb">
+      <a href="/?c=neorgon">Neorgon</a><span class="neo-crumb__sep" aria-hidden="true">/</span><span aria-current="page">Neorgon</span>
     </nav>
     <div class="cat-mast">
       <span class="cat-mast__icon" aria-hidden="true"><svg class="cat-mast__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 12h12.2V7L12 2 3.3 7v10l8.7 5 7-4"/></svg></span>
       <p class="cat-mast__def">News, design history, the apps catalog, the code and the archive of Neorgon itself.</p>
     </div>
       <ul class="cat-list">
-        <li class="cat-item" style="--card-accent: #cd60cc"><a class="cat-item__link" href="https://apps.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/apps.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">Neorgon Apps</span></span><span class="cat-item__line">Neorgon&#x27;s apps for iPhone and Android, each with its help and privacy pages.</span></span><span class="cat-item__facets"><span class="cat-item__facet">iPhone</span><span class="cat-item__facet">Android</span></span></a></li>
+        <li class="cat-item" style="--card-accent: #cd60cc"><a class="cat-item__link" href="https://apps.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/apps.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">Neorgon Apps</span></span><span class="cat-item__line">Neorgon&#x27;s apps for iPhone and Android, each with its help and privacy pages.</span></span><span class="cat-item__facets"><span class="neo-chip neo-chip--facet">iPhone</span><span class="neo-chip neo-chip--facet">Android</span></span></a></li>
         <li class="cat-item" style="--card-accent: #3b82f6"><a class="cat-item__link" href="https://antenne.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/antenne.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">Antenne</span></span><span class="cat-item__line">What shipped across Neorgon: launches, features and fixes as short stories.</span></span></a></li>
         <li class="cat-item" style="--card-accent: #9333ea"><a class="cat-item__link" href="https://rewind.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/rewind.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">Rewind</span></span><span class="cat-item__line">Scrub through every site&#x27;s past designs as living pages.</span></span></a></li>
         <li class="cat-item" style="--card-accent: #8b949e"><a class="cat-item__link" href="https://github.com/energon-a-secas/"><span class="cat-item__icon" aria-hidden="true"><img src="/assets/icons/github.svg" alt="" width="40" height="40" loading="lazy" decoding="async"></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">GitHub</span></span><span class="cat-item__line">Open-source repos, issues, and pull requests.</span></span></a></li>
@@ -96,23 +97,23 @@
       </ul>
       <h2 class="cat-shelf" id="archive">Archive</h2>
       <ul class="cat-list cat-list--archive">
-        <li class="cat-item" style="--card-accent: #8b8fa3"><a class="cat-item__link" href="https://github.com/energon-a-secas/chasqui-site"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/chasqui.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">Chasqui</span><span class="cat-pill">Archived</span></span><span class="cat-item__line">WhatsApp relay for Neorgon.</span></span></a></li>
-        <li class="cat-item" style="--card-accent: #8b8fa3"><a class="cat-item__link" href="https://skillmap.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/skill-roadmap.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">Skill Map</span><span class="cat-pill">Archived</span></span><span class="cat-item__line">Plot your learning path on a visual grid.</span></span></a></li>
+        <li class="cat-item" style="--card-accent: #8b8fa3"><a class="cat-item__link" href="https://github.com/energon-a-secas/chasqui-site"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/chasqui.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">Chasqui</span><span class="neo-pill" data-state="archived">Archived</span></span><span class="cat-item__line">WhatsApp relay for Neorgon.</span></span></a></li>
+        <li class="cat-item" style="--card-accent: #8b8fa3"><a class="cat-item__link" href="https://skillmap.neorgon.com/"><span class="cat-item__icon" aria-hidden="true"><span class="card-site-icon" aria-hidden="true" style="--icon: url('/assets/icons/skill-roadmap.svg')"></span></span><span class="cat-item__text"><span class="cat-item__head"><span class="cat-item__name">Skill Map</span><span class="neo-pill" data-state="archived">Archived</span></span><span class="cat-item__line">Plot your learning path on a visual grid.</span></span></a></li>
       </ul>
     <nav class="cat-others" aria-label="Categories">
       <ul>
-        <li><a href="/planning/" data-cat="planning"><span class="cat-icon" aria-hidden="true"></span>Planning</a></li>
-        <li><a href="/devops/" data-cat="devops"><span class="cat-icon" aria-hidden="true"></span>DevOps</a></li>
-        <li><a href="/ai/" data-cat="ai"><span class="cat-icon" aria-hidden="true"></span>AI</a></li>
-        <li><a href="/studio/" data-cat="studio"><span class="cat-icon" aria-hidden="true"></span>Studio</a></li>
-        <li><a href="/ui-lab/" data-cat="ui-lab"><span class="cat-icon" aria-hidden="true"></span>UI Lab</a></li>
-        <li><a href="/careers/" data-cat="careers"><span class="cat-icon" aria-hidden="true"></span>Careers</a></li>
-        <li><a href="/learning/" data-cat="learning"><span class="cat-icon" aria-hidden="true"></span>Learning</a></li>
-        <li><a href="/crew/" data-cat="crew"><span class="cat-icon" aria-hidden="true"></span>Crew</a></li>
-        <li><a href="/play/" data-cat="play"><span class="cat-icon" aria-hidden="true"></span>Play</a></li>
-        <li><a href="/hobbies/" data-cat="hobbies"><span class="cat-icon" aria-hidden="true"></span>Hobbies</a></li>
-        <li><a href="/life/" data-cat="life"><span class="cat-icon" aria-hidden="true"></span>Life</a></li>
-        <li><a href="/neorgon/" data-cat="neorgon" aria-current="page"><span class="cat-icon" aria-hidden="true"></span>Neorgon</a></li>
+        <li><a class="neo-chip neo-chip--category" href="/planning/" data-cat="planning"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Planning</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/devops/" data-cat="devops"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">DevOps</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/ai/" data-cat="ai"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">AI</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/studio/" data-cat="studio"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Studio</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/ui-lab/" data-cat="ui-lab"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">UI Lab</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/careers/" data-cat="careers"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Careers</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/learning/" data-cat="learning"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Learning</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/crew/" data-cat="crew"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Crew</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/play/" data-cat="play"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Play</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/hobbies/" data-cat="hobbies"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Hobbies</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/life/" data-cat="life"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Life</span></a></li>
+        <li><a class="neo-chip neo-chip--category" href="/neorgon/" data-cat="neorgon" aria-current="page"><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">Neorgon</span></a></li>
       </ul>
     </nav>
   </main>

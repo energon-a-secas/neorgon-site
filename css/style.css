@@ -3231,35 +3231,35 @@ body.search-active #tools {
   gap: 10px 18px;
   margin-top: 14px;
 }
-.facet-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 5px 14px 5px 12px;
-  border-radius: 999px;
-  font: inherit;
-  font-size: .8125rem;
-  font-weight: 650;
-  color: var(--text-primary);
-  background: rgba(255,255,255,.035);
-  border: 1px solid rgba(255,255,255,.16);
-  cursor: pointer;
-  transition: border-color .2s, background-color .2s;
-}
-.facet-chip__icon { width: 16px; height: 16px; flex: none; color: var(--text-secondary); }
-.facet-chip__count {
-  font-size: .75rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
-}
-.facet-chip:hover { border-color: rgba(255,255,255,.34); background: rgba(255,255,255,.06); }
-.facet-chip:focus-visible { outline: 2px solid #c084fc; outline-offset: 2px; }
-.facet-chip[aria-pressed="true"] {
-  background: rgba(255,255,255,.12);
-  border-color: rgba(255,255,255,.7);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+/* Phone apps is a Parts Kit chip (css/neorgon-parts.css): a toggle whose
+   aria-pressed views.js sets. These keep its quiet white outline. */
+#appsFilter {
+  --neo-chip-position: static;
+  --neo-chip-gap: 8px;
+  --neo-chip-space: normal;
+  --neo-chip-h: 36px;
+  --neo-chip-pad: 5px 14px 5px 12px;
+  --neo-chip-size: .8125rem;
+  --neo-chip-weight: 650;
+  --neo-chip-ink: var(--text-primary);
+  --neo-chip-bg: rgba(255,255,255,.035);
+  --neo-chip-border-w: 1px;
+  --neo-chip-border-style: solid;
+  --neo-chip-border: rgba(255,255,255,.16);
+  --neo-chip-transition: border-color, background-color;
+  --neo-chip-dur: .2s, .2s;
+  --neo-chip-icon-ink: var(--text-secondary);
+  --neo-chip-count-ink: var(--text-secondary);
+  --neo-chip-hover-bg: rgba(255,255,255,.06);
+  --neo-chip-hover-border: rgba(255,255,255,.34);
+  --neo-chip-hover-line: none;
+  --neo-chip-hover-line-offset: auto;
+  --neo-chip-on-ink: var(--text-primary);
+  --neo-chip-on-bg: rgba(255,255,255,.12);
+  --neo-chip-on-border: rgba(255,255,255,.7);
+  --neo-chip-on-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+  --neo-chip-focus: #c084fc;
+  --neo-chip-focus-offset: 2px;
 }
 
 .new-line {
@@ -3595,12 +3595,14 @@ html[data-chrome="off"] .cat-rail { top: 0; }
 
 /* Main-content touch targets are 44px on a touch screen. */
 @media (pointer: coarse) {
-  .facet-chip, .new-toggle, .new-line__item a, .cat-chip, .search-scope-clear { min-height: 44px; }
+  .new-toggle, .new-line__item a, .cat-chip, .search-scope-clear { min-height: 44px; }
+  #appsFilter { --neo-chip-h: 44px; --neo-chip-hit: none; }
   .cat-tile { min-height: 56px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cat-rail, .cat-chip, .cat-tile, .facet-chip, .new-toggle { transition: none; }
+  .cat-rail, .cat-chip, .cat-tile, .new-toggle { transition: none; }
+  #appsFilter { --neo-chip-transition: none; }
 }
 
 /* ── Command palette ────────────────────────────────────────────────────── */

@@ -8,25 +8,27 @@
   padding-top: clamp(18px, 3vw, 30px);
 }
 
-.cat-crumb {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 18px;
-  font-size: .8125rem;
-  color: var(--text-muted);
+/* The crumb is the Parts Kit's (css/neorgon-parts.css); these keep the
+   hub's look: smaller, muted, no underline until hover, the page's accent on
+   focus. */
+.cat-page {
+  --neo-crumb-wrap: nowrap;
+  --neo-crumb-gap: 8px;
+  --neo-crumb-size: .8125rem;
+  --neo-crumb-leading: normal;
+  --neo-crumb-ink: var(--text-muted);
+  --neo-crumb-sep-ink: var(--text-muted);
+  --neo-crumb-link-ink: var(--text-secondary);
+  --neo-crumb-target: 24px;
+  --neo-crumb-radius: 4px;
+  --neo-crumb-line: none;
+  --neo-crumb-line-color: currentColor;
+  --neo-crumb-line-offset: auto;
+  --neo-crumb-hover-line-offset: 3px;
+  --neo-crumb-focus: var(--cat-accent, #c084fc);
+  --neo-crumb-focus-offset: 2px;
 }
-.cat-crumb a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  color: var(--text-secondary);
-  text-decoration: none;
-  border-radius: 4px;
-}
-.cat-crumb a:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
-.cat-crumb a:focus-visible { outline: 2px solid var(--cat-accent, #c084fc); outline-offset: 2px; }
-.cat-crumb [aria-current] { color: var(--text-primary); font-weight: 600; }
+.cat-page > .neo-crumb { margin-bottom: 18px; }
 
 /* The category says itself once: its icon and its definition. The name is
    the page's h1, in the header. */
@@ -133,19 +135,27 @@ a.cat-item__link:focus-visible { outline: 2px solid var(--card-accent, #818cf8);
 .cat-item__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .cat-item__name { font-size: 1rem; font-weight: 650; line-height: 1.3; }
 .cat-item__line { font-size: .875rem; line-height: 1.5; color: var(--text-secondary); }
-.cat-pill {
-  padding: 1px 8px;
-  border-radius: 6px;
-  font-size: .75rem;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  border: 1px solid rgba(255,255,255,.18);
-}
-.cat-pill--soon {
-  color: var(--card-ink);
-  border-color: color-mix(in srgb, var(--card-accent, #818cf8) 40%, transparent);
+/* Soon and Archived are Parts Kit pills; these keep the hub's square,
+   outlined, uppercase look. */
+.cat-item__head {
+  --neo-pill-display: block;
+  --neo-pill-align: normal;
+  --neo-pill-gap: normal;
+  --neo-pill-space: normal;
+  --neo-pill-h: auto;
+  --neo-pill-pad: 1px 8px;
+  --neo-pill-radius: 6px;
+  --neo-pill-weight: 700;
+  --neo-pill-tracking: .06em;
+  --neo-pill-case: uppercase;
+  --neo-pill-border-w: 1px;
+  --neo-pill-border-style: solid;
+  --neo-pill-border: rgba(255,255,255,.18);
+  --neo-pill-archived-ink: var(--text-secondary);
+  --neo-pill-archived-bg: transparent;
+  --neo-pill-soon-ink: var(--card-ink);
+  --neo-pill-soon-bg: transparent;
+  --neo-pill-soon-border: color-mix(in srgb, var(--card-accent, #818cf8) 40%, transparent);
 }
 .cat-item__facets {
   grid-column: 2;
@@ -154,14 +164,24 @@ a.cat-item__link:focus-visible { outline: 2px solid var(--card-accent, #818cf8);
   align-items: flex-start;
   gap: 6px;
 }
-.cat-item__facet {
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: .75rem;
-  font-weight: 600;
-  color: var(--card-ink);
-  border: 1px solid color-mix(in srgb, var(--card-accent, #818cf8) 30%, transparent);
+/* Each facet is a Parts Kit chip (--facet), outlined in the card's accent. */
+.cat-item__facets {
+  --neo-chip-position: static;
+  --neo-chip-display: block;
+  --neo-chip-align: normal;
+  --neo-chip-gap: normal;
+  --neo-chip-space: normal;
+  --neo-chip-h: auto;
+  --neo-chip-pad: 1px 8px;
+  --neo-chip-size: .75rem;
+  --neo-chip-ink: var(--card-ink);
+  --neo-chip-bg: transparent;
+  --neo-chip-border-w: 1px;
+  --neo-chip-border-style: solid;
+  --neo-chip-border: color-mix(in srgb, var(--card-accent, #818cf8) 30%, transparent);
+  --neo-chip-facet-cursor: auto;
 }
+a.cat-item__link .cat-item__facets { --neo-chip-facet-cursor: pointer; }
 
 /* The other categories, as links: one page per category, so each is a
    shareable address and every category reaches every other. */
@@ -178,29 +198,33 @@ a.cat-item__link:focus-visible { outline: 2px solid var(--card-accent, #818cf8);
   margin: 0;
   padding: 0;
 }
-.cat-others a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 5px 13px 5px 11px;
-  border-radius: 999px;
-  font-size: .8125rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-decoration: none;
-  border: 1px solid rgba(255,255,255,.1);
-  background: rgba(0, 12, 24, .6);
+/* Each link is a Parts Kit chip (--category). Its accent comes from its own
+   [data-cat], so everything that reads --cat-accent is set on the link. */
+.cat-others .neo-chip {
+  --neo-chip-position: static;
+  --neo-chip-gap: 8px;
+  --neo-chip-space: normal;
+  --neo-chip-h: 36px;
+  --neo-chip-pad: 5px 13px 5px 11px;
+  --neo-chip-size: .8125rem;
+  --neo-chip-ink: var(--text-secondary);
+  --neo-chip-bg: rgba(0, 12, 24, .6);
+  --neo-chip-border-w: 1px;
+  --neo-chip-border-style: solid;
+  --neo-chip-border: rgba(255,255,255,.1);
+  --neo-chip-icon: 15px;
+  --neo-chip-hover-ink: var(--text-primary);
+  --neo-chip-hover-bg: rgba(0, 12, 24, .6);
+  --neo-chip-hover-border: color-mix(in oklch, var(--cat-accent) 45%, transparent);
+  --neo-chip-hover-line: none;
+  --neo-chip-hover-line-offset: auto;
+  --neo-chip-on-ink: var(--text-primary);
+  --neo-chip-on-border: var(--cat-accent);
+  --neo-chip-on-shadow: inset 0 0 0 1px var(--cat-accent);
+  --neo-chip-on-bg: color-mix(in oklch, var(--cat-accent) 12%, rgba(0, 12, 24, .7));
+  --neo-chip-focus: var(--cat-accent);
 }
-.cat-others a .cat-icon { width: 15px; height: 15px; background: var(--cat-accent); }
-.cat-others a:hover { color: var(--text-primary); border-color: color-mix(in oklch, var(--cat-accent) 45%, transparent); }
-.cat-others a:focus-visible { outline: 2px solid var(--cat-accent); outline-offset: 2px; }
-.cat-others a[aria-current="page"] {
-  color: var(--text-primary);
-  border-color: var(--cat-accent);
-  box-shadow: inset 0 0 0 1px var(--cat-accent);
-  background: color-mix(in oklch, var(--cat-accent) 12%, rgba(0, 12, 24, .7));
-}
+.cat-others .neo-chip__icon { background: var(--cat-accent); }
 
 @media (max-width: 700px) {
   .cat-mast { align-items: flex-start; gap: 14px; }
@@ -209,7 +233,7 @@ a.cat-item__link:focus-visible { outline: 2px solid var(--card-accent, #818cf8);
   .cat-list { grid-template-columns: 1fr; }
 }
 @media (pointer: coarse) {
-  .cat-others a, .cat-crumb a { min-height: 44px; }
+  .cat-others .neo-chip { --neo-chip-h: 44px; --neo-chip-hit: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cat-item__link { transition: none; }

@@ -247,10 +247,10 @@ def card_facets(card, facets_by_card, labels, apps_listed=False):
 def item_html(card, facets_by_card, labels, apps_listed=False):
     pills = []
     if card["status"] == "soon":
-        pills.append('<span class="cat-pill cat-pill--soon">Soon</span>')
+        pills.append('<span class="neo-pill" data-state="soon">Soon</span>')
     if card["status"] == "archived":
-        pills.append('<span class="cat-pill">Archived</span>')
-    chips = "".join('<span class="cat-item__facet">%s</span>' % esc(f) for f in card_facets(card, facets_by_card, labels, apps_listed))
+        pills.append('<span class="neo-pill" data-state="archived">Archived</span>')
+    chips = "".join('<span class="neo-chip neo-chip--facet">%s</span>' % esc(f) for f in card_facets(card, facets_by_card, labels, apps_listed))
     if card["icon"]:
         art = '<span class="card-site-icon" aria-hidden="true" style="--icon: url(\'%s\')"></span>' % esc(card["icon"])
     elif card["img"]:
@@ -301,7 +301,7 @@ def page_html(g, groups, sections, registry, hub_icon):
     others = []
     for o in groups:
         current = ' aria-current="page"' if o["id"] == g["id"] else ""
-        others.append('        <li><a href="/%s/" data-cat="%s"%s><span class="cat-icon" aria-hidden="true"></span>%s</a></li>'
+        others.append('        <li><a class="neo-chip neo-chip--category" href="/%s/" data-cat="%s"%s><span class="cat-icon neo-chip__icon" aria-hidden="true"></span><span class="neo-chip__label">%s</span></a></li>'
                       % (o["id"], o["id"], current, esc(o["label"])))
 
     name = PAGE_NAMES.get(g["id"], "%s tools" % g["label"])
@@ -372,6 +372,7 @@ def page_html(g, groups, sections, registry, hub_icon):
   <script defer src="/js/neorgon-header.js"></script>
   <link rel="stylesheet" href="/css/neorgon-footer.css">
   <script defer src="/js/neorgon-footer.js"></script>
+  <link rel="stylesheet" href="/css/neorgon-parts.css">
 </head>
 <body class="cat-page-body">
 
@@ -397,8 +398,8 @@ def page_html(g, groups, sections, registry, hub_icon):
   </header>
 
   <main class="cat-page sites-section" id="tools" data-cat="{gid}">
-    <nav class="cat-crumb" aria-label="Breadcrumb">
-      <a href="/?c={gid}">Neorgon</a><span class="cat-crumb__sep" aria-hidden="true">/</span><span aria-current="page">{label}</span>
+    <nav class="neo-crumb" aria-label="Breadcrumb">
+      <a href="/?c={gid}">Neorgon</a><span class="neo-crumb__sep" aria-hidden="true">/</span><span aria-current="page">{label}</span>
     </nav>
     <div class="cat-mast">
       <span class="cat-mast__icon" aria-hidden="true">{icon}</span>
