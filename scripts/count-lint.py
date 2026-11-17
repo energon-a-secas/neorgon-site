@@ -24,6 +24,12 @@ now holds the opposite line from the one it was written for:
   2. Any count of tools that is still typed anywhere in those pages ("N tools")
      must equal the catalog's live count. Nothing should carry one today; if
      one comes back, it is held here rather than left to drift.
+  3. A card's description on index.html (the line the category pages copy)
+     carries no inventory count: "66 guides", "255 terminal commands", "six
+     templates". Those are counts of a tool's own contents, typed on a page
+     that tool does not own, and Agent Lore's went stale (53 against 66). A
+     number that is part of what the tool does ("eight quarters", "30 days",
+     "50 Kindle readers") names no inventory noun and passes.
 
 Pages checked: index.html, about.html, and the twelve category pages at
 <id>/index.html that tools/build-categories.py writes.
@@ -60,6 +66,15 @@ META = re.compile(
     r'<meta\s+(?:name|property)="(description|og:description|twitter:description)"\s+content="([^"]*)"',
     re.I)
 LD = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
+
+CARD_DESC = re.compile(r'<div class="card-desc">(.*?)</div>', re.S)
+# Nouns that name what a tool holds. Kept to inventory words on purpose, so a
+# rule of the tool ("five virtues", "eight quarters") is not mistaken for one.
+INVENTORY = ("guides|questions|commands|references|templates|countries|categories|"
+             "lessons|recipes|entries|words|cards|decks|patterns|drills|chapters|"
+             "tutorials|articles|channels|memes|emojis|badges|books|items|tips|"
+             "snippets|prompts|games|tools|apps|sites|courses|exercises|phrases")
+CARD_COUNT = re.compile(r"\b(?:%s)\s+(?:[a-z-]+\s+){0,2}(?:%s)\b" % (WORD_NUMBERS, INVENTORY), re.I)
 
 
 def live_count(html):
@@ -141,6 +156,13 @@ def main():
             if int(m.group(1)) != live:
                 findings.append(f"COUNT   {rel}:{text[:m.start()].count(chr(10)) + 1} says {m.group(1)} tools, "
                                 f"the catalog holds {live}. Drop the number, or compute it.")
+
+    index = INDEX.read_text(encoding="utf-8")
+    for m in CARD_DESC.finditer(index):
+        hit = CARD_COUNT.search(re.sub(r"<[^>]+>", "", m.group(1)))
+        if hit:
+            findings.append(f"CARD    index.html:{index[:m.start()].count(chr(10)) + 1} card copy carries an "
+                            f"inventory count: \"{hit.group(0)}\". Say what the tool holds, not how many.")
 
     for f in findings:
         print(f)

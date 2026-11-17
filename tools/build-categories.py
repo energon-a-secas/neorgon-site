@@ -148,7 +148,8 @@ def read_hub(text):
             continue
         end = element_end(text, m.start())
         body = text[m.end():end]
-        label = re.search(r'<h2 class="group-label">(?:<span[^>]*></span>)?\s*([^<]+)</h2>', body)
+        # The name may sit inside the link to the category page (<a class="group-link">).
+        label = re.search(r'<h2 class="group-label">(?:<span[^>]*></span>)?\s*(?:<a [^>]*>)?([^<]+)(?:</a>)?</h2>', body)
         color = re.search(r"--group-color:\s*(#[0-9a-fA-F]{6})", attrs)
         shelves = []
         for g in re.finditer(r'<div class="sites-grid"([^>]*)>', body):
@@ -200,6 +201,13 @@ def build_css(groups):
     return "\n".join(lines)
 
 
+def sample_html(samples):
+    """Each sample in its own span, the separator inside the second, so a
+    narrow board can drop the second whole instead of cutting it mid-word."""
+    return "".join('<span class="cat-tile__sample">%s%s</span>' % (" · " if i else "", esc(name))
+                   for i, name in enumerate(samples))
+
+
 def board_html(groups, sections):
     by_id = {s["id"]: s for s in sections}
     out = ['<ul class="cat-board" id="catBoard" aria-labelledby="board-heading">']
@@ -214,7 +222,7 @@ def board_html(groups, sections):
             '<span class="cat-tile__name">%s</span>'
             '<span class="cat-tile__count" data-board-count></span>'
             '<span class="cat-tile__samples"><span class="visually-hidden">, including </span>%s</span>'
-            '</button></li>' % (g["id"], esc(g["label"]), esc(" · ".join(samples))))
+            '</button></li>' % (g["id"], esc(g["label"]), sample_html(samples)))
     out.append("    </ul>")
     return "\n".join(out)
 
@@ -223,19 +231,26 @@ def facet_labels(registry):
     return {f["id"]: f["label"] for f in registry.get("facets", [])}
 
 
-def card_facets(card, facets_by_card, labels):
+PLATFORM_FACETS = {"iphone", "android"}
+
+
+def card_facets(card, facets_by_card, labels, apps_listed=False):
+    """A tool's facets. When the category also lists the app as its own card,
+    the platform chip lives on the app card only, so the web tool and its app
+    (HeadPain and HeadPain for iPhone) are told apart at a glance."""
     if card["app"]:
         return [card["platform"]] if card["platform"] else []
-    return [labels[f] for f in facets_by_card.get(card["id"], []) if f in labels]
+    return [labels[f] for f in facets_by_card.get(card["id"], [])
+            if f in labels and not (apps_listed and f in PLATFORM_FACETS)]
 
 
-def item_html(card, facets_by_card, labels):
+def item_html(card, facets_by_card, labels, apps_listed=False):
     pills = []
     if card["status"] == "soon":
         pills.append('<span class="cat-pill cat-pill--soon">Soon</span>')
     if card["status"] == "archived":
         pills.append('<span class="cat-pill">Archived</span>')
-    chips = "".join('<span class="cat-item__facet">%s</span>' % esc(f) for f in card_facets(card, facets_by_card, labels))
+    chips = "".join('<span class="cat-item__facet">%s</span>' % esc(f) for f in card_facets(card, facets_by_card, labels, apps_listed))
     if card["icon"]:
         art = '<span class="card-site-icon" aria-hidden="true" style="--icon: url(\'%s\')"></span>' % esc(card["icon"])
     elif card["img"]:
@@ -256,18 +271,25 @@ def item_html(card, facets_by_card, labels):
     return '        <li class="cat-item cat-item--soon"%s><div class="cat-item__link">%s</div></li>' % (style, inner)
 
 
+# "Neorgon tools on Neorgon" says nothing, and half that page is the code's
+# homes (GitHub, GitLab, Docker Hub), not tools: it gets a name of its own.
+PAGE_NAMES = {"neorgon": "News, apps and code"}
+OG_TITLES = {"neorgon": "News, apps and code from Neorgon"}
+
+
 def page_html(g, groups, sections, registry, hub_icon):
     labels = facet_labels(registry)
     facets_by_card = {s["card_id"]: s.get("facets") or [] for s in registry["sites"] if s.get("card_id")}
     sec = next(s for s in sections if s["id"] == g["id"])
     shelf_labels = {sh["id"]: sh["label"] for sh in g.get("shelves", [])}
+    apps_listed = any(c["app"] for sh in sec["shelves"] for c in sh["cards"])
     lists = []
     for shelf in sec["shelves"]:
         if shelf["id"]:
             lists.append('      <h2 class="cat-shelf" id="%s">%s</h2>' % (
                 esc(shelf["id"]), esc(shelf_labels.get(shelf["id"], shelf["id"]))))
         lists.append('      <ul class="cat-list">')
-        lists += [item_html(c, facets_by_card, labels) for c in shelf["cards"]]
+        lists += [item_html(c, facets_by_card, labels, apps_listed) for c in shelf["cards"]]
         lists.append("      </ul>")
     for child in sections:
         if child["parent"] == g["id"]:
@@ -282,7 +304,8 @@ def page_html(g, groups, sections, registry, hub_icon):
         others.append('        <li><a href="/%s/" data-cat="%s"%s><span class="cat-icon" aria-hidden="true"></span>%s</a></li>'
                       % (o["id"], o["id"], current, esc(o["label"])))
 
-    title = "%s tools | Neorgon" % g["label"]
+    name = PAGE_NAMES.get(g["id"], "%s tools" % g["label"])
+    title = "%s | Neorgon" % name
     desc = g["definition"]
     url = "%s/%s/" % (ORIGIN, g["id"])
     guard_hash = base64.b64encode(hashlib.sha256(THEME_GUARD.encode()).digest()).decode()
@@ -295,7 +318,7 @@ def page_html(g, groups, sections, registry, hub_icon):
     jsonld = json.dumps({
         "@context": "https://schema.org",
         "@type": "CollectionPage",
-        "name": "%s tools" % g["label"],
+        "name": name,
         "description": desc,
         "url": url,
         "isPartOf": {"@type": "WebSite", "name": "Neorgon", "url": ORIGIN + "/"},
@@ -401,7 +424,7 @@ def page_html(g, groups, sections, registry, hub_icon):
 </body>
 </html>
 """.format(
-        csp=csp, title=esc(title), desc=esc(desc), og_title=esc("%s tools on Neorgon" % g["label"]),
+        csp=csp, title=esc(title), desc=esc(desc), og_title=esc(OG_TITLES.get(g["id"], "%s tools on Neorgon" % g["label"])),
         url=esc(url), jsonld=jsonld.replace("</", "<\\/"), guard=THEME_GUARD, label=esc(g["label"]),
         hub_home=hub_home, gid=esc(g["id"]), icon=icon_svg(g, "cat-mast__svg"),
         definition=esc(g["definition"]), lists="\n".join(lists), others="\n".join(others))
