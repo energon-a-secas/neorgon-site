@@ -40,16 +40,17 @@ to the recorder, and copying it here would give the format two owners. An orphan
 card with no entry (GAP) and a one-frame GIF (STILL) stay counts rather than failures, since
 a permanently red check gets ignored and a card without a preview degrades to a card.
 
-`scripts/count-lint.py` runs next and is the guard on **the tool count's five owners**. The
-hero sentence computes its number from the catalog, so the copy a visitor reads cannot go
-stale. The meta `description`, the OpenGraph and Twitter descriptions and the JSON-LD
-`description` all hardcode it and are read by crawlers before any script runs, so they are
-the copies that do. That is not hypothetical: commit `0db8374`, "tool count is 63, Carnet and
-Rewind shipped", exists because two cards shipped and those four kept saying 61 while the
-hero said 63, and nothing reported it, because the page looks correct in a browser precisely
-where it is wrong everywhere else. The check reproduces the inline script's selector as a
-regex, which is the only way to compare a CSS selector against a file, and is why it refuses
-to pass on fewer than 40 live cards rather than agreeing with itself about zero.
+`scripts/count-lint.py` runs next and keeps **hand-typed counts and ages out** of the hub's
+pages (index.html, about.html and the twelve category pages). The crawler copy (meta
+`description`, OpenGraph and Twitter descriptions, every JSON-LD `description`) names what the
+tools do, never how many or how old (design pass decision D11); any "N tools" still typed
+anywhere in those pages must equal the live catalog. It used to guard the opposite: five owners
+of one typed count, which went stale more than once (commit `0db8374`, "tool count is 63,
+Carnet and Rewind shipped", fixed four copies that said 61 while the hero said 63). The board's
+per-category numbers are computed by `js/views.js` and are not in the HTML at all. The script
+still refuses to pass on fewer than 40 live cards, so a change in card markup cannot make it
+agree with itself about zero. Smoke check 21 in the monorepo runs a sibling of the "N tools"
+rule over index.html and about.html.
 
 **STILL is the count worth watching**, and it stands at 15 of 63. Those files are valid, the
 right shape and the right size, and they show a motionless screenshot: the recorder's default
@@ -74,7 +75,7 @@ No build step: open `index.html` directly or serve via `make serve`. ES modules 
 
 ## Architecture
 
-Single-page hub at `neorgon.com` listing all Neorgon tools. The page is a single `index.html` (~1,600 lines) with separate JS modules in `js/` and styles in `css/style.css`.
+Single-page hub at `neorgon.com` listing all Neorgon tools. The page is a single `index.html` (~2,500 lines) with separate JS modules in `js/` and styles in `css/style.css`.
 
 ### JS modules (all IIFEs or direct DOM manipulation, not ES modules)
 
@@ -84,11 +85,12 @@ Single-page hub at `neorgon.com` listing all Neorgon tools. The page is a single
 | `matrix.js` | Matrix rain canvas: alternate background mode |
 | `intervention.js` | "Death Note L" CRT broadcast takeover: third background mode |
 | `settings.js` | Settings panel: toggles for sound/glow/previews, background picker, and the ambient music button as its first row. A **disclosure opened from `#settingsBtn` in the Header Kit's `.header-actions`** (`data-keep-mobile`, so it stays in the bar on phones): `aria-expanded` on the button, Escape closes it from anywhere (document capture, so terminal.js does not count that Escape) and returns focus to it, and the closed panel is `visibility: hidden` so it is never a Tab stop. **The panel's markup sits right after the button**, inside `.header-actions` (`data-keep-mobile`), so Tab from the open button lands in it; the hub header's `backdrop-filter` makes the header its containing block, which is also why the panel is opaque (a nested blur only sees the bar). While it is open, `body.settings-open` hides the Antenne bulletin and dock, which sit above `.page`'s stacking context and used to cover it. Music and settings used to float at the bottom-left, over card text on every phone screen. Persists to `localStorage` under key `neorgon-prefs`. **It is the owner of the pref flags, so it publishes them before bailing**, on both early-return paths, since a consumer whose toggle element is missing still has to read the visitor's choice |
-| `search.js` | Hero search bar with floating category pills (physics simulation on canvas), **ranked** card filtering, and the route map drawn between pills. Also arrow-key walking + Enter-to-open over the results. `CATEGORIES` must stay 1:1 with the `.card-group` sections in `index.html`. A pill whose `ids` name no group silently filters to zero results. **Ranking:** `scoreCard`/`rank` give every match a score (name-exact 1000 → loose 120) and `syncCatalogMerge` appends in that order, so the merged grid *is* the ranking; ship date breaks ties, newest first. A category's `keywords` blob is a **fallback vocabulary**, not an amplifier. It only expands a group when the query matched no card directly (`cheatsheet` may mean DevOps; `parla` may not mean all of Social). A category *label* always expands, because that is the pill-click path. **Pills stay up during a search:** matched ones travel to the middle and light their routes, the rest recede to 16% and hover back to full. `paintPillStates()` is called from `doFilter`, not only from the rAF loop, so the states still read under `prefers-reduced-motion` where the loop stops after one frame. Receded pills stay in the tab order, so `:focus-visible` restores them alongside `:hover`, and each pill carries **`aria-pressed`** (its label IS the query, which is what a second click undoes) because a toggle announced only in colour and scale is twelve identical buttons to a screen reader. **The cascade is ordered by how deliberate a match is, not by which field it landed in**: `tagWord` (600, a word-start hit on a tag, somebody declared the subject) sits above `nameLoose` (560, `indexOf` on the name, often a coincidence), which is what stopped the query `book` returning Incident Runbook and Playbook above Bouquin. It stays below `nameWord`, since a tool whose name starts with the word is still the better answer. **It also stamps `data-home-group`** on every catalog card at load, because this file is the only one that moves a card out of its category and so the only one that can say where it belongs The route map's draw loop **pauses while `#constellationBox` is off screen** (an IntersectionObserver in `init()`), so reading the catalog repaints nothing up there |
-| `recent.js` | "Recently shipped" rail above the catalog. Reads `data-added="YYYY-MM-DD"` off each card, renders the newest 6 as clones, and stamps a self-expiring `New` badge (30 days) on the canonical card. A `.card-group` carrying **`data-recent="off"`** is skipped by **both** recency surfaces, the rail and the badge, because one candidate list feeds both. Applied to **UI Lab**: those are reference tools, and a visitor scanning for what changed should not be handed a wireframe glossary as news. Group-level rather than per-card so the next reference category needs an attribute, not an edit. Archived cards are skipped too. Also owns the shelf-overflow observer that toggles `.is-scrollable` on **both** shelf grids, and the rAF-gated scroll listeners that toggle `.is-scrolled` (the desktop breakout's leading fade and lit column edge). The trailing mask fade must not appear over a row that already fits, and the leading fade must not appear at rest. Exposes `window._neoRecent` for the terminal's `new`, and **`window._neoMakeEcho(card)`**. The one definition of a safe clone (retag `data-card-id` → `data-echo-id`, clear entrance.js's inline delay, convert a multi-tool card to a link). Any shelf that clones catalog cards must use it |
+| `search.js` | The search field in the fold: **ranked** card filtering, arrow-key walking and Enter-to-open over the results, and the merged results grid. **Ranking:** `scoreCard`/`rank` give every match a score (name-exact 1000 → loose 120) and `syncCatalogMerge` appends in that order, so the merged grid *is* the ranking; ship date breaks ties, newest first. The cascade is ordered by how deliberate a match is: `tagWord` (600) sits above `nameLoose` (560), which is what stopped `book` returning Incident Runbook and Playbook above Bouquin. `CATEGORIES` is **built from the sections** (`data-keywords` on each `.card-group`), so it cannot drift from them; a section's keywords are a fallback vocabulary, used only when a query matched no card directly. It announces every query through a `neorgon:search` event (views.js writes `?q=` from it) and exposes `window._neoSearch.set(q)`. **It also stamps `data-home-group`** on every catalog card at load, because it is the only file that moves a card out of its section. The floating category pills, their physics and the route map left with the orbit on 2026-11-14 |
+| `views.js` | **The one filter**: the category board, the rail, the Phone apps chip and the New toggle are all `button[data-cat]`, and this file alone applies a view, so the pressed state, the address and the catalog cannot disagree. A view is a category id (by membership: a card is in it because its `data-home-group` section is, or the section's `data-parent` is), `apps` (`.app-card` and the Apps catalog card), `new` (recent.js's list) or none. **A category control never runs a text search.** `?c=` is pushed on a click (Back undoes it), `?q=` is replaced as the visitor types; both are read on load and on Back. A fragment scrolls and never filters. Fills each control's `[data-board-count]` from the catalog. Exposes `window._neoView` (`get`, `set`, `matches`, `count`, `onChange`) |
+| `recent.js` | The **New line** in the fold. Reads `data-added="YYYY-MM-DD"` off each card and, from one loop, stamps the self-expiring `New` badge (30 days) on each canonical card, writes the newest tools into `#newLine` as links with the day each shipped, and publishes `window._neoNewIds` (the `?c=new` view, the newest 6) and `window._neoFresh30`. It fires `neorgon:recent-ready` for views.js. A `.card-group` carrying **`data-recent="off"`** is skipped by both (UI Lab, Archive); archived cards too. The old "Recently shipped" shelf of clones became the `?c=new` view. Still exports **`window._neoMakeEcho(card)`**, the one definition of a safe clone (retag `data-card-id` → `data-echo-id`, clear entrance.js's inline delay, convert a multi-tool card to a link), which the favourites shelf uses |
 | `favorites.js` | "Your favorites" shelf above the rail, from `localStorage` key `neorgon-favorites` (`[{ id, pinned }]`; a bare id array is the v1 shape and still loads). Injects the control strip into every catalog card and every echo, prunes saved ids whose card no longer exists (and persists the prune), and renders the shelf with `_neoMakeEcho`. Pin holds the front; drag and ArrowLeft/ArrowRight reorder within a band. Exposes `window._neoFavorites` for the terminal's `fav` / `favs` / `pin`. **Never touches the catalog**. The categories below are byte-for-byte what a first-time visitor sees |
-| `catnav.js` | Sticky category rail with live counts and scroll-spy. Owns the sticky-chrome offset for the whole page: sets `--cat-rail-top` and every group's `scroll-margin-top` from one measurement, which `terminal.js` `open <cat>` relies on |
-| `collapse.js` | Collapsible `.card-group` sections. A group carrying `data-collapsed="true"` ships closed and grows a toggle on its own heading. Applied to **Archive** and **Platforms**. The shipped default lives in the HTML; the visitor's choice overrides it in `localStorage` key `neorgon-collapsed`, which stores **only deviations from the default**, so changing a group's shipped default later still reaches everyone who never touched it. Loads **after `catnav.js`** on purpose: catnav builds its chip labels from `.group-label` `textContent`, and this module reparents that heading into a `<button>`. For the same reason the card count is generated content off `data-count` and the chevron is an SVG, neither of which `textContent` can see. Put a text node in that heading and every category chip gains a stray "1 tool". Exposes `window._neoCollapse` |
+| `catnav.js` | The sticky category rail: "All" plus one chip per section (icon and label), every one a `button[data-cat]` whose click views.js handles, so the rail and the board are the same filter. `aria-pressed` follows the view; with no view, the chip of the section being read is lit (`aria-current="location"`, scroll-spy). No counts: the board carries them. Owns the sticky-chrome offset for the whole page: sets `--cat-rail-top` and the `scroll-margin-top` of every section, alias anchor and shelf label from one measurement, which `terminal.js` `open <cat>` and old `#group-*` links rely on |
+| `collapse.js` | Collapsible `.card-group` sections. A group carrying `data-collapsed="true"` ships closed and grows a toggle on its own heading. Applied to **Archive** (inside Neorgon, `data-parent="neorgon"`). The shipped default lives in the HTML; the visitor's choice overrides it in `localStorage` key `neorgon-collapsed`, which stores **only deviations from the default**. Loads **after `catnav.js`** on purpose: catnav builds its chip labels from `.group-label` `textContent`, and this module reparents that heading into a `<button>`; the card count is generated content off `data-count` for the same reason. Exposes `window._neoCollapse` |
 | `tags.js` | Tag rows: one line at rest, the rest behind a `+N` chip, and **clicking a tag searches it**. The clipping is **visual only**, `overflow: hidden` on a `max-height` of one tag, never `display: none`, so search.js still indexes every tag and a screen reader still reads every tag. That is what makes the chip safe to keep `aria-hidden` and out of the tab order (the `.card-arrow` precedent): it reveals nothing assistive tech could not already read, so 74 extra tab stops would buy no new ability. **Which tags are hidden is measured, never authored**, since the answer depends on rendered word widths and viewport. Each row is measured **twice, ungutttered first**: reserving the 46px chip gutter before measuring makes the chip the cause of the overflow it then reports, which clipped 16 of 73 rows, 14 of them rows that had been showing everything. Overflow with no chip is the only thing that earns a chip. Re-measures on `resize` and on a `MutationObserver` over `#tools`, which is what catches search.js reparenting cards into `#catalogSearchMerged`. Loads **after `favorites.js`**: a saved card's control strip claims the same corner, and the gutter measured has to be the one actually reserved (`--tag-strip-w`). Exposes `window._neoTags`. **Tag search is a pointer gesture only**: a touch or pen tap on a tag returns early and the card handles it like any other tap (opens the tool). On a phone the tags fill the bottom row where a thumb aimed at the card lands, and a near miss used to replace the visitor's place with search results at the top of the page |
 | `palette.js` | ⌘K / Ctrl+K command palette over every tool (fuzzy match, recency tie-break). Shows an `Archived` chip alongside the existing `Soon` chip |
 | `cards.js` | Multi-tool card popup (for cards with sub-tools) and ghost card unlock logic. A multi-tool card carries `aria-haspopup` and an `aria-expanded` kept in step with the popup, and the closed popup is `visibility: hidden`, so its links are not Tab stops until it opens |
@@ -104,13 +106,40 @@ Single-page hub at `neorgon.com` listing all Neorgon tools. The page is a single
 | `evangelion.js` | Fourth background mode, a canvas. `window.evangelionOn/Off/Kill` |
 | `egg.js` | Fifth background mode, a YouTube video behind `#eggBackground`. `window.eggOn/Off/Kill` |
 | `interference.js` | Receiving half of the terminal's admin `interfere`: watches one Convex row over a **WebSocket** and lands a forced theme under a burst of static. Owns a second Convex client on purpose (the terminal's `ConvexHttpClient` cannot subscribe). **Every visitor who stays pays for it**: a receiver has to be listening, so it still issues 15 cross-origin requests to esm.sh and opens a socket. It connects **20s after load** on a plain `setTimeout` (or at once through `window._neoInterference.connect()`, which terminal.js calls on an admin `login`), so a visit that finds a tool and leaves pays nothing; not idle time, because `requestIdleCallback` never fires in the background tab that is this feature's normal case. Sits *below* the visitor in the header kit's precedence, so `?theme=` survives the burst |
-| `dispatch-popup.js` | Native Antenne bulletin (styles in `css/dispatch-popup.css`). Desktop fetches after idle; mobile offers a dock and fetches only on activation, validates and renders the newest three stories, and reuses local catalog icons with launch/feature/fix/note badges. Each story names its recognized linked tools with their local icons, deduplicates destinations, and puts a recognized primary site first. Dismissal stores a versioned list of story IDs and dates in `neorgon-dispatch-seen`, so another story on the same day reopens the bulletin. Legacy date-only values reopen once. The dock reopens it; close/Escape returns focus. Loading, empty, error, and retry states share the same native view; outside taps dismiss on mobile. A 10-second timeout prevents a stalled feed from waiting forever. No iframe or remote favicon fetch. The localhost feed is `localhost:8873/data/posts.json`; an unavailable feed is caught and leaves the catalog usable. |
+| `dispatch-popup.js` | Native Antenne bulletin (styles in `css/dispatch-popup.css`), a **dock on every screen size, opened on click; it never opens itself**. Desktops read the feed after idle only to decide the dock's `New` mark, shown when the newest story is under 14 days old, newer than the visitor's previous visit (`neorgon-dispatch-visit`, fixed once per session) and not yet opened (`neorgon-dispatch-seen`); the mark is a word and part of the accessible name. Phones read the feed only on a tap. The hub's own `fix` stories are left out. Renders the newest three, validated, with local catalog icons and launch/feature/fix/note badges. Close, Escape and a press outside close it and return focus to the dock. Loading, empty, error and retry share one view; a 10-second timeout stops a stalled feed. No iframe or remote favicon fetch. The localhost feed is `localhost:8873/data/posts.json`. `scripts/check-bulletin.cjs` covers all of it |
 
-There is no hero script. The headline is static HTML and says what `<title>` and `og:title`
-say; the typewriter, the rotating badge and the scroll cue were retired on 2026-10-24 with
-`hero.js`. The fold's motion budget is one ambient layer, the starfield. Anything else that
-moves there answers a state (hover, focus, a matched search), and `scripts/check-a11y.cjs`
-fails on any infinite CSS animation at rest.
+**The fold** (design pass, 2026-11-14): the header's "Neorgon" is the page's one `h1`, then
+the search field, the twelve-tile **category board** (icon, name, a computed count, two sample
+tools; 4 by 3 at a laptop, 2 by 6 on a phone), the **Phone apps** chip, the **New line** and a link
+to Antenne. No eyebrow, no headline ("Made to fit the exact problem" lives in `<title>` and
+`og:title` only), no count sentence, no orbit. The board markup between `<!-- neo-board:start -->`
+and `<!-- neo-board:end -->` is generated (see Categories below). The fold's motion budget is one
+ambient layer, the starfield; anything else that moves answers a state, and
+`scripts/check-a11y.cjs` fails on any infinite CSS animation at rest.
+
+### Categories (`tools/build-categories.py`)
+
+The catalog's sections are the registry's twelve visitor categories (`docs/site-registry.json`
+`groups`, defined in the monorepo's `scripts/generate-registry.py`), in registry order, each a
+`.card-group` with `id` and `data-group` set to the category id. Every retired section id
+survives as an `.anchor-alias` span inside its new home (`#group-fun` lands in Play), so old links
+still land. The archive is its own group with `data-parent="neorgon"`. Play's tabletop tools sit
+under an "On the table" shelf label.
+
+`python3 tools/build-categories.py` (stdlib only, needs the monorepo around the hub) writes, from
+the registry plus the hub's own cards: `css/categories.css` (each category's accent and icon as
+tokens), the board, the twelve static pages at `/<id>/index.html` (icon, name, definition, its
+tools with one line and facets, app cards included, a crumb to `/?c=<id>`, canonical and social
+tags, the Header and Footer Kits) and the sitemap entries. `--check` writes nothing and exits 1
+when anything is stale, when a section's label or accent disagrees with the registry, or when an
+app in `../apps-site/data/apps.json` lacks a card in its category linking to its page. **Run it
+after any card edit**: a category page reads its cards from index.html. The monorepo's
+`scripts/validate-registry.py --hub` checks the other direction (every card in its registry
+category, Soon cards matching the registry).
+
+**App cards** (`.site-card.app-card`, `data-card-id="app-<id>"`) put each phone app in its job
+category with an iPhone or Android chip, linking to the app's page; an app not yet on sale carries
+`data-status="soon"` but keeps its link, since its page exists (palette.js opens it).
 
 Not in this table because they are **vendored kit files**: `neorgon-header.js`,
 `neorgon-footer.js`, `neorgon-auth.js`, `neorgon-auth-sites.js`, `neorgon-persist.js`,
@@ -148,7 +177,7 @@ share). Contract: `docs/plans/2026-11-03-neorgon-workspace.md` in the monorepo; 
 - `window._neoMusicSwitch(mode)`: from music.js, called by settings.js when background changes
 - `window._neoBgSync(mode)`: from settings.js, called by terminal.js to sync picker state
 - `window.matrixOn/Off/Kill`, `window.interventionOn/Off/Kill`, `window.evangelionOn/Off/Kill`, `window.eggOn/Off/Kill`: background control from the four non-default background modules. settings.js calls `Off` on the outgoing mode when switching to `stars` and `Kill` on all four otherwise
-- `window._neoFresh30`: from recent.js, the count of tools shipped inside the 30-day window. **The one owner of that number.** It had four implementations and two answers: the hero inline script said 17, the rail said 16, and the terminal's banner and `stats` said 17 again. The two causes were invisible to a reader, one copy had no notion of `data-recent="off"` and compared ISO strings against a local-clock cutoff while recent.js does fractional-UTC-day arithmetic. `freshCount` is the number a visitor can audit, because it is the number of `New` badges the same loop stamped. terminal.js prefers this and falls back to counting for itself
+- `window._neoFresh30`: from recent.js, the count of tools shipped inside the 30-day window. **The one owner of that number.** It had four implementations and two answers: the old hero inline script said 17, the old rail said 16, and the terminal's banner and `stats` said 17 again. The two causes were invisible to a reader, one copy had no notion of `data-recent="off"` and compared ISO strings against a local-clock cutoff while recent.js does fractional-UTC-day arithmetic. `freshCount` is the number a visitor can audit, because it is the number of `New` badges the same loop stamped. terminal.js prefers this and falls back to counting for itself
 
 ### Convex backend
 
@@ -193,10 +222,10 @@ completing a sign-in cannot be exercised locally; the kit warns and says why.
 ### Card data model
 
 Each tool card in HTML has:
-- `data-card-id`: unique slug matching `PREVIEW_MAP` in previews.js and `CATEGORIES` in search.js
-- `data-added="YYYY-MM-DD"`: the day it shipped. Drives the Recently shipped rail and the self-expiring `New` badge (recent.js); no separate list to maintain
-- `data-status="soon"`: the tool's subdomain is reserved but serves nothing yet. The card is a `<div class="site-card soon-card">` with a `.soon-badge` where the arrow goes, **no `href`** (so it cannot navigate to a 404) and **no `data-added`** (nothing shipped). One attribute, read by every module that counts or navigates: the hero count and the search denominator skip it, the rail and the `New` badge skip it, palette.js shows a Soon chip and scrolls to the card instead of opening it, terminal.js keeps it out of `liveTools()` and has `goto` report the state. Search still finds it, and the search line reads `N of M tools · 1 coming soon`. To ship it: `<div>` → `<a href>`, badge → `.card-arrow`, drop `data-status`, add `data-added`
-- `data-status="archived"`: the tool still works and the domain is still up, but it is no longer what we would point someone at. The third card state, after live and Soon, and it fails the *opposite* way: a Soon card cannot be opened, an archived card can. It keeps its `href`, its arrow and its `data-added`, and gains an `.archived-badge`, a `.card-superseded` line naming what replaced it, a dashed border, a desaturated icon and a resting dim. It leaves every count that means a recommendation (the hero count, the search denominator, `stats`, `random`, `liveTools()`, the rail and the `New` badge) and stays fully findable: search scores it by name, `goto` and `whois` resolve it, the palette shows an `Archived` chip. The search line gets its own `N archived` segment for the same reason `soon` and `external` have one, a query that puts a card on screen must never report zero. Archived cards live in the **Archive** group at the foot of the catalog. Styling selectors are `.site-card.archived-card`, **not** `.archived-card`: that block sits above `.site-card` in `style.css` and at equal specificity the later rule wins. **The resting dim goes on the icon tile (`.card-icon-wrap`), never on the card or its text**, via `--card-rest-dim` (`.72` archived, `.78` Soon). On `.card-content` it dimmed every word under 4.5:1. Every catalog card runs `cardEnter` with `forwards`, and a filling animation's `to { opacity: 1 }` outranks a normal declaration on the same element, so `opacity` set on `.site-card` is inert. `.soon-card { opacity: .78 }` shipped dead for as long as Soon cards existed, and the hover rule that "restored" it was restoring nothing
+- `data-card-id`: unique slug matching `PREVIEW_MAP` in previews.js and the registry's `card_id` (monorepo `docs/site-registry.json`)
+- `data-added="YYYY-MM-DD"`: the day it shipped. Drives the New line, the `?c=new` view and the self-expiring `New` badge (recent.js); no separate list to maintain
+- `data-status="soon"`: the tool's subdomain is reserved but serves nothing yet. The card is a `<div class="site-card soon-card">` with a `.soon-badge` where the arrow goes, **no `href`** (so it cannot navigate to a 404) and **no `data-added`** (nothing shipped). One attribute, read by every module that counts or navigates: the board counts and the search denominator skip it, the New line and the `New` badge skip it, palette.js shows a Soon chip and scrolls to the card instead of opening it, terminal.js keeps it out of `liveTools()` and has `goto` report the state. Search still finds it, and the search line reads `N of M tools · 1 coming soon`. To ship it: `<div>` → `<a href>`, badge → `.card-arrow`, drop `data-status`, add `data-added`
+- `data-status="archived"`: the tool still works and the domain is still up, but it is no longer what we would point someone at. The third card state, after live and Soon, and it fails the *opposite* way: a Soon card cannot be opened, an archived card can. It keeps its `href`, its arrow and its `data-added`, and gains an `.archived-badge`, a `.card-superseded` line naming what replaced it, a dashed border, a desaturated icon and a resting dim. It leaves every count that means a recommendation (the board counts, the search denominator, `stats`, `random`, `liveTools()`, the New line and the `New` badge) and stays fully findable: search scores it by name, `goto` and `whois` resolve it, the palette shows an `Archived` chip. The search line gets its own `N archived` segment for the same reason `soon` and `external` have one, a query that puts a card on screen must never report zero. Archived cards live in the **Archive** group at the foot of the catalog. Styling selectors are `.site-card.archived-card`, **not** `.archived-card`: that block sits above `.site-card` in `style.css` and at equal specificity the later rule wins. **The resting dim goes on the icon tile (`.card-icon-wrap`), never on the card or its text**, via `--card-rest-dim` (`.72` archived, `.78` Soon). On `.card-content` it dimmed every word under 4.5:1. Every catalog card runs `cardEnter` with `forwards`, and a filling animation's `to { opacity: 1 }` outranks a normal declaration on the same element, so `opacity` set on `.site-card` is inert. `.soon-card { opacity: .78 }` shipped dead for as long as Soon cards existed, and the hover rule that "restored" it was restoring nothing
 - `.card-name`, `.card-desc`, `.card-domain`, `.card-tag`: searchable text fields
 - `--card-glow` / `--card-accent` CSS custom properties: per-card neon colour
 
@@ -215,44 +244,28 @@ Set on a `.card-group`, read by the modules named:
 
 | Attribute | Read by | Meaning |
 |---|---|---|
-| `data-collapsed="true"` | `collapse.js` | Ships closed behind a toggle. On **Archive** and **Platforms** |
-| `data-recent="off"` | `recent.js` | Out of the Recently shipped rail **and** the `New` badge. On **UI Lab** and **Archive** |
+| `data-collapsed="true"` | `collapse.js` | Ships closed behind a toggle. On **Archive** |
+| `data-parent="<id>"` | `views.js`, `catnav.js` | A sub-group shown with its parent category's view and chip. On **Archive** (`neorgon`) |
+| `data-keywords` | `search.js` | The section's fallback search vocabulary |
+| `data-recent="off"` | `recent.js` | Out of the New line, the `?c=new` view **and** the `New` badge. On **UI Lab** and **Archive** |
 
-**The Archive group is deliberately absent from `CATEGORIES` in `search.js`**, which breaks the 1:1 pill/group rule stated above. The rule exists to stop a pill filtering to zero results, and a group with no pill fails in the safe direction: an archived tool is still scored by name, it simply is not something the hero constellation offers. A pill would advertise the one shelf on the page the catalog argues against. `skillmap` was also removed from the Planning pill's `ids`, or clicking Planning would surface an archived tool as a current recommendation.
+The Archive group has no tile and no rail chip of its own: it belongs to Neorgon, and the Neorgon view shows it. Its cards stay findable by name.
 
 Multi-tool cards (`.site-card.multi-tool`) show a `.card-subtool-popup` on click. Ghost cards (`.ghost-card`) are locked until clicked, then play an unlock sound.
 
-### Shelves above the catalog
+### The favourites shelf
 
-Two sections sit between the hero and `#tools`, both hidden until they have
-something to show, both built from **clones** via `_neoMakeEcho`:
+One section sits between the fold and `#tools`, hidden until it has something to show, built
+from **clones** via `_neoMakeEcho` (localStorage `neorgon-favorites`, owned by the visitor). It is
+one horizontal row at every width; the trailing mask fade appears only when something is off to
+the right (`.is-scrollable`), and once scrolled, passed cards travel into the left page margin
+(`.is-scrolled`; full reasoning in the grid comment in `style.css`). The "Recently shipped"
+shelf that used to sit beside it became the `?c=new` view on 2026-11-14.
 
-| Shelf | Source | Owner |
-|---|---|---|
-| Your favorites | `localStorage` → `neorgon-favorites` | the visitor |
-| Recently shipped | each card's `data-added` | us |
-
-**Both are one horizontal row, at every width.** They used to lay out as a
-3-column grid, so six cards became two rows and 609px of shelf, which pushed
-the category rail to y=1297, two screens down, with the catalog behind it. A
-shelf is a glance; the grid directly below it is the destination. Four cards
-fit at 1160px and the fifth peeks, which is the affordance; the trailing mask
-fade only appears when there is actually something off to the right
-(`.is-scrollable`, set by the observer at the end of `recent.js`).
-
-**Desktop breakout, left side only.** At rest the row is flush with the
-1160px column; once scrolled (`.is-scrolled`, same observer file), passed
-cards travel into the page margin and dissolve under a leading fade while a
-shelf-tone hairline lights the column edge they cross. The left-only shape is
-load-bearing: left overflow can never grow a scrollbar and the classic-
-scrollbar 100vw error self-cancels for rest alignment. Extend the right side
-and both guarantees die (full reasoning in the grid comment in `style.css`).
-
-Clones carry `data-echo-id`, never `data-card-id`, which is what keeps them out
-of the search index, the "N of M tools" count, the drag-reorder, the command
-palette and the terminal's catalog. **Favoriting a tool must not move a number
-on the page**: if it does, something started counting `.site-card` without
-either scoping to `#tools` or filtering `.site-card--echo`.
+Clones carry `data-echo-id`, never `data-card-id`, which is what keeps them out of the search
+index, the counts, the drag-reorder, the command palette and the terminal's catalog.
+**Favoriting a tool must not move a number on the page**: if it does, something started counting
+`.site-card` without either scoping to `#tools` or filtering `.site-card--echo`.
 
 **The control strip** (`.card-tools`) sits bottom-right, opposite the arrow,
 the arrow means "go there", the strip means "keep this", and the two never
@@ -319,7 +332,7 @@ Other keys the page owns:
 ### Adding a new tool card
 
 1. Add card HTML in `index.html` with a unique `data-card-id`, a `data-added="YYYY-MM-DD"` ship date, appropriate `--card-glow`/`--card-accent`, and an SVG icon in `assets/icons/`.
-2. Add the card ID to the relevant category in `CATEGORIES` array in `search.js`. The one whose `ids` list matches the `.card-group` the card actually sits in. A card missing from every list is unreachable by pill.
+2. Put it in the section of its registry category (`group` in the monorepo's `scripts/generate-registry.py`), then run `python3 tools/build-categories.py` so its category page lists it.
 3. Record its preview: `cd ../og-studio-site && node scripts/record-gif.mjs <card-id> --light --deploy`. That writes `assets/previews/<card>.gif` at the card-box format and adds the `PREVIEW_MAP` entry itself, so neither is a manual step. Then `make check` to confirm.
 4. Register the new icon file in `assets/icons/`.
 
@@ -331,14 +344,7 @@ A `Game`/`Games` split is two tags for one subject and it dilutes both; seven su
 merged on 2026-09-18, and a check for the remaining ones is a normalise-and-bucket over
 `.card-tag` text.
 
-The rail, category chips, palette and terminal all read the DOM, so they pick the card up with no further edits, and so does the hero's `#toolCount`.
-
-**The four static descriptions do not.** The meta `description`, the OpenGraph and Twitter
-descriptions and the JSON-LD `description` each spell the count out, because a crawler reads
-them before any script runs. Update all four, plus the `#toolCount` fallback literal, in the
-same edit as the card. `make check` fails naming the line and the right number if you don't,
-which is the only reason this is a chore rather than a bug: the number a visitor sees is
-computed, so a browser cannot show you that the other four are wrong.
+The board counts, the rail, the palette and the terminal all read the DOM, so they pick the card up with no further edits. No page states a typed count any more, so there is nothing to update for the number; `make check` fails if a count or an age comes back into the crawler copy.
 
 If the subdomain is reserved but nothing is served there yet, add it as a **Soon card** instead (`data-status="soon"`, see the card data model above) and skip steps 3. A card that links to a domain we have not published sends visitors to a 404; a Soon card says so on its face and cannot.
 
@@ -348,7 +354,7 @@ When a tool is superseded but the domain stays up (Skill Map, replaced by Pathfi
 
 1. Move the card into the **Archive** group at the foot of `index.html`. Keep the `href` and `data-added`, add `data-status="archived"` and the `archived-card` class, and recolour `--card-glow` / `--card-accent` to the archive grey `#8b8fa3`.
 2. Swap the tags row's neighbour: add an `.archived-badge` in `.card-top` before the arrow, and a `.card-superseded` line saying what replaced it and why. Name the replacement, "deprecated" on its own tells a visitor nothing about where to go instead.
-3. Remove the id from its old category's `ids` in `CATEGORIES` (`search.js`). Do **not** add it to a new one; see the Archive note under Group-level attributes.
+3. Run `python3 tools/build-categories.py`, so its category page drops it.
 4. Run `make check` and stage the regenerated `docs/icon-sheet.html`, the sheet groups icons by section and accent, so moving a card changes it.
 
 Everything else follows from `data-status="archived"`: the counts, the rail, the badge, the palette chip and the terminal all read the attribute.
