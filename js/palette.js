@@ -28,12 +28,18 @@
         var tags = Array.from(card.querySelectorAll('.card-tag')).map(function (t) {
           return t.textContent.trim();
         });
-        var group = card.closest('.card-group');
+        /* The card's home section, never the box it sits in now: while a
+           search is live, search.js has moved every match into the merged
+           grid, and `closest('.card-group')` answered "Matches" for all of
+           them. data-home-group is the answer the terminal already reads. */
+        var home = card.dataset.homeGroup && document.getElementById(card.dataset.homeGroup);
+        var group = home || card.closest('.card-group');
         var groupLabel = group
           ? ((group.querySelector('.group-label') || {}).textContent || '').trim() : '';
 
         /* Multi-tool cards are not links; fall back to their domain. */
-        var href = card.getAttribute('href');
+        var own = card.getAttribute('href');
+        var href = own;
         if (!href) {
           var sub = card.querySelector('.card-subtool-popup a[href]');
           href = sub ? sub.getAttribute('href') : 'https://' + domain;
@@ -52,6 +58,9 @@
              that serves nothing. A blank query sorts it last on its own, since
              the recency tie-break reads `added` and a Soon card has none. */
           soon: card.dataset.status === 'soon',
+          /* A Soon app still has a page (its help, and where it will be on
+             sale), so Enter opens that rather than scrolling to the card. */
+          soonPage: card.dataset.status === 'soon' && !!own,
           /* Opens normally — the domain is up. The chip is the whole
              difference, and it is there so nobody picks it out of a ranked
              list believing it is the current answer. */
@@ -201,7 +210,7 @@
     close();
     /* Nothing is served at a Soon tool's domain, so "take me there" becomes
        "show me where it will be" — the card, in its category, with its badge. */
-    if (it.soon) {
+    if (it.soon && !it.soonPage) {
       if (it.el) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
     }

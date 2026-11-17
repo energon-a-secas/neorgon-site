@@ -1,17 +1,21 @@
-/* ── Recently shipped ─────────────────────────────────────────────────────────
-   Surfaces the newest tools above the categories, so a returning visitor sees
-   what changed without scrolling 12 sections looking for something unfamiliar.
+/* ── Recently shipped: the New line ──────────────────────────────────────────
+   Reads `data-added="YYYY-MM-DD"` off each card (the date lives next to the
+   thing it describes, so adding a tool needs no list kept in sync here) and
+   writes three things from one loop:
 
-   Reads `data-added="YYYY-MM-DD"` off each card — the date lives next to the
-   thing it describes, so adding a tool needs no list kept in sync here.
+     - the `New` badge on every card shipped in the last NEW_DAYS days;
+     - the New line in the fold: the newest of those, linked, with the day
+       each one shipped, after a `New` toggle that filters the catalog to the
+       newest RAIL_SIZE tools (js/views.js, ?c=new);
+     - `window._neoRecent` / `_neoNewIds` / `_neoFresh30` for the terminal
+       and the view.
 
-   The rail renders *clones*. Clones carry `data-echo-id` instead of
-   `data-card-id` on purpose: search.js and sortable.js key on
-   `data-card-id`, so renaming keeps the echo invisible to them and stops the
-   same tool being counted twice in "N of M tools".
+   It used to build a "Recently shipped" shelf of card clones above the
+   catalog, with a count over six visible cards. The shelf became the ?c=new
+   view: the same cards, in their own categories, with nothing copied.
 ─────────────────────────────────────────────────────────────────────────────── */
 (function () {
-  var RAIL_SIZE = 6;      /* how many cards the rail shows */
+  var RAIL_SIZE = 6;      /* how many tools the ?c=new view shows */
   var NEW_DAYS = 30;      /* a tool stops being "new" after this many days */
 
   /* ── Safe clone, shared with js/favorites.js ────────────────────────────
@@ -67,9 +71,6 @@
   }
   window._neoMakeEcho = makeEcho;
 
-  var rail = document.getElementById('recentRail');
-  var grid = document.getElementById('recentRailGrid');
-  if (!rail || !grid) return;
 
   function parseDate(str) {
     /* Parse as UTC midnight — `new Date('2026-08-06')` is already UTC, but
@@ -86,17 +87,18 @@
 
   /* Real tools only: external destinations, locked ghost cards and unshipped
      Soon cards are not "shipped tools" and would push genuine releases out of
-     the rail. A Soon card should have no `data-added` in the first place — the
-     check is here because getting that wrong would put an unreleased tool at
-     the top of a shelf headed "Recently shipped", which is the one place the
-     page cannot afford to be wrong.
+     the New line. A Soon card should have no `data-added` in the first place;
+     the check is here because getting that wrong would put an unreleased tool
+     after the word "New", which is the one place the page cannot afford to be
+     wrong.
 
      Archived tools are excluded for the same reason read the other way round:
-     they shipped, but they are no longer what we recommend, and a shelf that
-     leads with one is arguing against the catalog behind it.
+     they shipped, but they are no longer what we recommend, and a New line
+     that leads with one is arguing against the catalog behind it.
 
-     A group carrying `data-recent="off"` opts out of both recency surfaces —
-     the rail *and* the badge below, since this list feeds both. UI Lab is the
+     A group carrying `data-recent="off"` opts out of every recency surface:
+     the New line, the ?c=new view *and* the badge below, since this list
+     feeds all three. UI Lab is the
      case it was built for: those tools are reference material, and a visitor
      scanning for what changed does not want a wireframe glossary handed to
      them as news. Group-level rather than per-card so a future reference
@@ -144,124 +146,78 @@
     if (stampBadge(c.el, c.ts)) freshCount++;
   });
 
-  /* ── The hero's tempo claim, from this same count ────────────────────────
-     "N of them shipped in the last 30 days" used to be computed a second time
-     by an inline script in index.html, and the two answers disagreed: 17 there
-     against 16 here. Two causes, both invisible to a reader. That script had no
-     notion of `data-recent="off"`, so it counted a UI Lab tool this list drops;
-     and it compared ISO strings against a cutoff built from the local clock
-     while this file does fractional-UTC-day arithmetic, which moves the
-     boundary for a card added exactly 30 days ago.
-
-     `freshCount` is the number a visitor can audit, because it is the number of
-     `New` badges the same loop just stamped. The hero now states that, so the
-     page cannot claim one more tool than it can show. Whoever owns the badge
-     owns the sentence about the badge. */
-  var shipRecentEl = document.getElementById('shipRecent');
-  if (shipRecentEl && freshCount > 0) shipRecentEl.textContent = freshCount;
-
-  /* Published for terminal.js, which prints the same claim in its login banner
-     and in `stats` and had a third implementation of the window. Same
-     arrangement as `window._neoRecent` below: the terminal prefers this and
-     falls back to counting for itself. */
+  /* ── The 30-day figure ──────────────────────────────────────────────────
+     `freshCount` is the number of `New` badges this loop just stamped, so it
+     is the one number a visitor can audit. It is no longer printed on the
+     page (the fold carries no count); the terminal's banner and `stats` read
+     it, and used to keep a third implementation of the window. The terminal
+     prefers this and falls back to counting for itself. */
   window._neoFresh30 = freshCount;
 
-  /* ── Build the rail ─────────────────────────────────────────────────────── */
-  var relFmt = (function () {
-    /* Intl.RelativeTimeFormat is widely supported; fall back to plain text. */
-    try { return new Intl.RelativeTimeFormat('en', { numeric: 'auto' }); }
+  /* ── The New line ──────────────────────────────────────────────────────
+     Only tools inside the badge window, at most three, so the line never says
+     "New" over something that shipped a season ago. The day is a date, not an
+     age ("12 Nov", never "3 days ago"), so it stays true while the page is
+     open in a tab for a week. */
+  var shown = candidates.slice(0, RAIL_SIZE);
+  var line = document.getElementById('newLine');
+  var items = document.getElementById('newLineItems');
+  var fresh = candidates.filter(function (c) { return daysSince(c.ts) <= NEW_DAYS; }).slice(0, 3);
+  var dayFmt = (function () {
+    try { return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
     catch (e) { return null; }
   })();
 
-  function relativeLabel(ts) {
-    var days = Math.floor(daysSince(ts));
-    if (!relFmt) return days <= 1 ? 'today' : days + ' days ago';
-    if (days <= 0) return 'today';
-    if (days < 7) return relFmt.format(-days, 'day');
-    if (days < 31) return relFmt.format(-Math.floor(days / 7), 'week');
-    return relFmt.format(-Math.floor(days / 30), 'month');
+  function hrefOf(card) {
+    return card.getAttribute('href') || card.dataset.href ||
+      ((card.querySelector('.card-subtool-popup a[href]') || {}).getAttribute &&
+       card.querySelector('.card-subtool-popup a[href]').getAttribute('href')) || '';
   }
 
-  var shown = candidates.slice(0, RAIL_SIZE);
-
-  shown.forEach(function (c, i) {
-    var echo = makeEcho(c.el);
-
-    /* Badges are stamped before cloning, so the echo inherits one — but every
-       card in a shelf headed "Recently shipped" is new by definition, and the
-       stamp below already says when. Drop it rather than labelling the obvious. */
-    var inherited = echo.querySelector('.card-new-badge');
-    if (inherited) inherited.remove();
-
-    /* Stagger the entrance so the rail assembles left to right. */
-    echo.style.setProperty('--echo-delay', (i * 60) + 'ms');
-
-    /* Replace the tag row with when it shipped — in the rail, recency is the
-       useful fact, and the tags are one scroll away on the real card. */
-    var tags = echo.querySelector('.card-tags');
-    if (tags) {
-      var stamp = document.createElement('div');
-      stamp.className = 'card-shipped';
-      var dot = document.createElement('span');
-      dot.className = 'card-shipped-dot';
-      dot.setAttribute('aria-hidden', 'true');
-      var text = document.createElement('span');
-      var iso = c.el.dataset.added;
-      text.textContent = 'Shipped ' + relativeLabel(c.ts);
-      stamp.appendChild(dot);
-      stamp.appendChild(text);
-      stamp.setAttribute('title', iso);
-      tags.replaceWith(stamp);
-    }
-
-    grid.appendChild(echo);
-  });
-
-  /* The rail shows at most RAIL_SIZE cards but the NEW badge covers everything
-     inside NEW_DAYS, and those two numbers differ — a busy month puts 13 badges
-     on the page while the rail holds 6. Saying only "13 new tools" next to six
-     cards reads as a miscount, so state both and let the reader see the rail is
-     a window, not the whole set. */
-  var countEl = document.getElementById('recentRailCount');
-  if (countEl) {
-    if (freshCount > shown.length) {
-      countEl.textContent = 'Latest ' + shown.length + ' of ' + freshCount + ' new this month';
-    } else if (freshCount > 0) {
-      countEl.textContent = freshCount + (freshCount === 1 ? ' new tool' : ' new tools') + ' this month';
-    } else {
-      countEl.textContent = 'Latest ' + shown.length;
-    }
+  if (line && items && fresh.length) {
+    fresh.forEach(function (c, i) {
+      var item = document.createElement('span');
+      item.className = 'new-line__item';
+      var link = document.createElement('a');
+      link.href = hrefOf(c.el);
+      link.textContent = ((c.el.querySelector('.card-name') || {}).textContent || '').trim();
+      item.appendChild(link);
+      if (dayFmt) {
+        var when = document.createElement('time');
+        when.className = 'new-line__date';
+        when.dateTime = c.el.dataset.added;
+        when.textContent = dayFmt.format(new Date(c.ts));
+        item.appendChild(when);
+      }
+      items.appendChild(item);
+    });
+    line.hidden = false;
   }
 
-  rail.hidden = false;
-
-  /* Expose for the terminal's `new` command. */
+  /* Expose for the terminal's `new` command and for the ?c=new view. */
   window._neoRecent = shown.map(function (c) {
     return {
       id: c.el.dataset.cardId,
       name: ((c.el.querySelector('.card-name') || {}).textContent || '').trim(),
       domain: ((c.el.querySelector('.card-domain') || {}).textContent || '').trim(),
       added: c.el.dataset.added,
-      href: c.el.getAttribute('href') ||
-            (c.el.querySelector('a[href]') || {}).getAttribute &&
-            c.el.querySelector('a[href]').getAttribute('href') || ''
+      href: hrefOf(c.el)
     };
   });
+  window._neoNewIds = shown.map(function (c) { return c.el.dataset.cardId; });
+  document.dispatchEvent(new CustomEvent('neorgon:recent-ready'));
 })();
 
 
 /* ── Shelf overflow ───────────────────────────────────────────────────────────
-   Both shelves are one horizontal row now, and the trailing mask fade is what
-   says so. A fade over a row that already fits reads as a rendering bug, not as
-   an invitation, so the fade is conditional on there actually being something
-   off to the right.
-
-   Kept here rather than in either shelf's own module because both shelves need
-   it and neither owns the other: recent.js renders once at load, favorites.js
-   re-renders on every star, drag and prune. One observer over both grids cannot
-   fall out of step with either.  */
+   The favorites shelf is one horizontal row, and the trailing mask fade is
+   what says so. A fade over a row that already fits reads as a rendering bug,
+   not as an invitation, so the fade is conditional on there actually being
+   something off to the right. favorites.js re-renders on every star, drag and
+   prune; this observer keeps up with all three. (It served the Recently
+   shipped shelf too, until that shelf became the ?c=new view.) */
 (function () {
-  var grids = ['recentRailGrid', 'favShelfGrid']
+  var grids = ['favShelfGrid']
     .map(function (id) { return document.getElementById(id); })
     .filter(Boolean);
   if (!grids.length) return;

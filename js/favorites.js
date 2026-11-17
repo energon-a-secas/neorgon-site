@@ -246,7 +246,6 @@
 
   function mountAll() {
     document.querySelectorAll('#tools .site-card[data-card-id]').forEach(function (el) { mount(el, false); });
-    document.querySelectorAll('#recentRailGrid .site-card--echo[data-echo-id]').forEach(function (el) { mount(el, false); });
     grid.querySelectorAll('.site-card--echo[data-echo-id]').forEach(function (el) { mount(el, true); });
   }
 

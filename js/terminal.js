@@ -362,8 +362,8 @@
      "unknown site" for a site that is right there on the page. Reading the DOM
      means the terminal cannot drift from the catalog again.
 
-     Excludes .site-card--echo — the Recently shipped rail holds clones, and
-     counting them would report every recent tool twice. */
+     Excludes .site-card--echo: the favorites shelf holds clones, and
+     counting them would report every saved tool twice. */
   function catalog() {
     /* Document-wide, not scoped to #tools: the locked ghost cards live in the
        hidden secret section, and scoping to #tools made `stats` report
@@ -414,8 +414,8 @@
 
   /* Live tools only — a locked ghost is not somewhere you can be sent, an
      external link is not one of ours, and a Soon tool has a reserved domain
-     that serves nothing. Restricted to #tools so this matches the count the
-     hero claims; the ghosts sit outside it in the secret section.
+     that serves nothing. Restricted to #tools, the catalog; the ghosts sit
+     outside it in the secret section.
 
      Archived tools are excluded too, which is what keeps `random` from
      recommending the one tool the catalog has stopped recommending. `goto`
@@ -608,12 +608,15 @@
     open(args) {
       const q = (args || '').trim().toLowerCase();
       if (!q) { addLine('Usage: open <category>   (see "categories")', 'err'); return; }
-      const groups = Array.from(document.querySelectorAll('#tools > .card-group[id]'))
+      const groups = Array.from(document.querySelectorAll('#tools > .card-group[id]:not(#catalogSearchMerged)'))
         .filter(g => !g.hasAttribute('hidden'));
+      /* A label, a category id, or an old section name: `open fun` lands in
+         Play, through the `#group-fun` anchor that now lives there. */
       const match = groups.find(g => {
         const label = ((g.querySelector('.group-label') || {}).textContent || '').trim().toLowerCase();
-        return label === q || label.includes(q) || g.id === 'group-' + q;
-      });
+        return label === q || g.id === q || g.id === 'group-' + q;
+      }) || groups.find(g => !!g.querySelector('.anchor-alias[id="group-' + q.replace(/"/g, '') + '"]'))
+         || groups.find(g => ((g.querySelector('.group-label') || {}).textContent || '').trim().toLowerCase().includes(q));
       if (!match) { addLine(`No category matches "${q}". Try "categories".`, 'err'); return; }
       const label = ((match.querySelector('.group-label') || {}).textContent || '').trim();
       addLine(`Jumping to ${label}\u2026`, 'sys');
@@ -626,14 +629,16 @@
            which reads as a broken jump. collapse.js owns the state; ask it
            rather than writing the attribute from here. */
         if (window._neoCollapse) window._neoCollapse.expand(match.id);
+        /* A category view may be hiding the section; drop it first. */
+        if (window._neoView && match.classList.contains('view-hidden')) window._neoView.set('');
         match.scrollIntoView({ block: 'start', behavior: 'smooth' });
         /* Focus follows the jump, so the next Tab continues from there. */
         const first = match.querySelector('.site-card[data-card-id]');
         if (first) first.focus({ preventScroll: true });
       }, 220);
     },
-    /* Types the query into the hero search rather than reimplementing filtering,
-       so the constellation, pill physics and card FLIP all still run. */
+    /* Types the query into the search field rather than reimplementing
+       filtering, so the ranking, the address and the card FLIP all still run. */
     search(args) {
       const q = (args || '').trim();
       if (!q) { addLine('Usage: search <query>', 'err'); return; }
