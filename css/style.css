@@ -222,8 +222,8 @@ body {
 
 /* Result count */
 .search-count {
-  font-size: .72rem;
-  color: rgba(255,255,255,.35);
+  font-size: .75rem;
+  color: var(--text-muted);
   margin-bottom: 14px;
   height: 16px;
   transition: opacity .2s;
@@ -2399,6 +2399,7 @@ body.search-active .sites-grid {
 body.search-active #catBoard,
 body.search-active .fold-meta,
 body.search-active #favShelf,
+body.view-active #favShelf,
 body.search-active .cat-rail {
   display: none !important;
 }
@@ -2612,18 +2613,6 @@ body.search-active #tools {
   /* Each shelf sets --shelf-tone; the rail's warm amber is the fallback. */
   --group-color: var(--shelf-tone, #fbbf24);
   color: var(--group-color);
-}
-.fav-shelf-count {
-  font-size: .68rem;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  padding: 3px 9px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--shelf-tone, #fbbf24) 24%, transparent);
-  background: color-mix(in srgb, var(--shelf-tone, #fbbf24) 8%, transparent);
-  white-space: nowrap;
 }
 
 /* A hairline above the catalog so the rail reads as its own shelf. */
@@ -3206,6 +3195,10 @@ body.search-active #tools {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Three columns leave room for one sample, never a name cut mid-word. */
+@media (min-width: 701px) and (max-width: 1023px) {
+  .cat-tile__sample + .cat-tile__sample { display: none; }
+}
 .cat-tile:hover {
   border-color: color-mix(in oklch, var(--tile-accent) 48%, transparent);
   background-color: rgba(4, 18, 34, .8);
@@ -3230,7 +3223,7 @@ body.search-active #tools {
   border-color: var(--tile-accent);
 }
 
-/* ── Under the board: Phone apps, the New line, Antenne ─────────────────── */
+/* ── Under the board: Phone apps and the New line ───────────────────────── */
 .fold-meta {
   display: flex;
   flex-wrap: wrap;
@@ -3321,23 +3314,6 @@ body.search-active #tools {
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
-.antenne-link {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 4px;
-  border-radius: 6px;
-  font-size: .8125rem;
-  font-weight: 650;
-  color: var(--text-secondary);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.antenne-link svg { width: 14px; height: 14px; flex: none; }
-.antenne-link:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
-.antenne-link:focus-visible { outline: 2px solid #c084fc; outline-offset: 2px; }
 
 /* ── Views: the catalog filtered by membership (js/views.js) ──────────────
    Its own class, never the search's, so a query and a view each come off
@@ -3357,6 +3333,34 @@ body.search-active #tools {
   -webkit-mask: var(--cat-icon) center / contain no-repeat;
           mask: var(--cat-icon) center / contain no-repeat;
 }
+/* A section's name links to its category page (neorgon.com/<id>/), the
+   address to share. The arrow is a mask, so it adds nothing to the name. */
+.group-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.group-link::after {
+  content: '';
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  opacity: .6;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17L17 7M8 7h9v9'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17L17 7M8 7h9v9'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: opacity .2s;
+}
+.group-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.group-link:hover::after { opacity: 1; }
+.group-link:focus-visible { outline: 2px solid var(--group-color, #c084fc); outline-offset: 3px; }
+.group-label:focus { outline: none; }
+.group-label:focus-visible { outline: 2px solid var(--group-color, #c084fc); outline-offset: 4px; border-radius: 4px; }
+@media (pointer: coarse) { .group-link { min-height: 44px; } }
+
 /* Old section names, kept as landing points inside the category that took
    their meaning (#group-fun in Play, #group-health in Life). */
 .anchor-alias { display: block; height: 0; }
@@ -3427,17 +3431,29 @@ body.search-active #tools {
 .search-scope-clear:focus-visible { outline: 2px solid #c084fc; outline-offset: 2px; }
 
 /* ── Category rail ──────────────────────────────────────────────────────── */
+/* Fixed, not sticky: it takes no room in the flow, stays out of sight while
+   the fold (and its board, the same twelve controls) is on screen, and
+   slides in once the fold has gone under the header (js/catnav.js). */
 .cat-rail {
-  position: sticky;
+  position: fixed;
+  left: 0;
+  right: 0;
   /* Set from the live header height by js/catnav.js. The fallback only
      matters for the frame before that script runs. */
   top: var(--cat-rail-top, 62px);
   z-index: 40;
-  margin: 0 auto var(--layout-stack-gap);
+  margin: 0 auto;
   padding: 8px var(--layout-gutter);
   max-width: var(--catalog-max-width);
   width: 100%;
-  transition: opacity .25s ease, transform .25s ease, top .26s var(--ease-out);
+  transition: opacity .25s ease, transform .25s ease, top .26s var(--ease-out), visibility 0s linear 0s;
+}
+.cat-rail--rest {
+  opacity: 0;
+  transform: translateY(-8px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease, top .26s var(--ease-out), visibility 0s linear .2s;
 }
 
 /* The header hides on the way down (data-header-autohide). The rail docks
@@ -3511,10 +3527,12 @@ html[data-chrome="off"] .cat-rail { top: 0; }
   outline: 2px solid var(--chip-color, #c084fc);
   outline-offset: 2px;
 }
-/* Read, not filtered: the section in front of you, while every category shows. */
+/* Read, not filtered: the section in front of you, while every category
+   shows. An underline only; the bordered pill means a pressed filter. */
 .cat-chip.active {
   color: var(--text-primary);
-  border-color: color-mix(in srgb, var(--chip-color, #818cf8) 34%, transparent);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--chip-color, #818cf8) 80%, transparent);
+  border-radius: 10px 10px 4px 4px;
 }
 .cat-chip.active .cat-icon { opacity: 1; }
 /* Filtered: a filled chip with a ring inside it. */
@@ -3529,7 +3547,7 @@ html[data-chrome="off"] .cat-rail { top: 0; }
 
 @media (max-width: 1023px) {
   .cat-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  /* The New line takes its own row under the chip and the Antenne link. */
+  /* The New line takes its own row under the Phone apps chip. */
   .new-line { order: 3; flex-basis: 100%; }
 }
 
@@ -3560,11 +3578,24 @@ html[data-chrome="off"] .cat-rail { top: 0; }
     padding: 5px;
   }
   .cat-rail-inner::-webkit-scrollbar { display: none; }
+  /* The edge with more chips past it fades (js/catnav.js sets the classes). */
+  .cat-rail-inner.has-more-end {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+            mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .cat-rail-inner.has-more-start {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 32px);
+            mask-image: linear-gradient(to right, transparent, #000 32px);
+  }
+  .cat-rail-inner.has-more-start.has-more-end {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+            mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  }
 }
 
 /* Main-content touch targets are 44px on a touch screen. */
 @media (pointer: coarse) {
-  .facet-chip, .new-toggle, .new-line__item a, .antenne-link, .cat-chip, .search-scope-clear { min-height: 44px; }
+  .facet-chip, .new-toggle, .new-line__item a, .cat-chip, .search-scope-clear { min-height: 44px; }
   .cat-tile { min-height: 56px; }
 }
 

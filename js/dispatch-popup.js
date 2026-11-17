@@ -276,7 +276,9 @@
       dock.setAttribute('aria-label', 'Antenne news');
       dock.setAttribute('aria-controls', 'dispatch-bulletin');
       accentInto(dock);
-      dock.innerHTML = satSvg('dispatch-dock__sat', 20) + '<span>Antenne</span>';
+      // Below 900px the word hides and the dock is a 44px icon, so it covers
+      // less of the cards scrolling under it; its accessible name stays.
+      dock.innerHTML = satSvg('dispatch-dock__sat', 20) + '<span class="dispatch-dock__label">Antenne</span>';
       dock.addEventListener('click', openBulletin);
       document.body.appendChild(dock);
     }

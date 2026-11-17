@@ -11,6 +11,11 @@
 
    No counts here: the board above says how many, and twelve numbers in a
    sticky bar are noise over cards the visitor can already see.
+
+   The rail is a fixed bar that stays out of sight while the board is on
+   screen (the same twelve controls twice, a hundred pixels apart, only made
+   the fold heavier) and slides in once the fold has scrolled under the
+   header. It takes no room in the flow, so it never pushes the catalog.
 ─────────────────────────────────────────────────────────────────────────────── */
 (function () {
   var rail = document.getElementById('catRail');
@@ -63,6 +68,29 @@
 
   if (!chips.length) return;
   rail.hidden = false;
+
+  /* ── At rest while the fold shows ───────────────────────────────────── */
+  var fold = document.querySelector('.fold');
+  function syncRest() {
+    if (!fold) return;
+    var header = document.querySelector('.header-bar');
+    var line = header ? header.getBoundingClientRect().bottom : 0;
+    /* Shown once the bar would only cover the fold's last few pixels, which
+       is also where a view's reveal() parks the catalog. */
+    rail.classList.toggle('cat-rail--rest',
+      fold.getBoundingClientRect().bottom > Math.max(line, 0) + rail.offsetHeight + 16);
+  }
+  syncRest();
+
+  /* On a phone the row scrolls sideways: fade whichever edge has more. */
+  function syncEdges() {
+    var max = inner.scrollWidth - inner.clientWidth;
+    inner.classList.toggle('has-more-start', max > 1 && inner.scrollLeft > 1);
+    inner.classList.toggle('has-more-end', max > 1 && inner.scrollLeft < max - 1);
+  }
+  inner.addEventListener('scroll', syncEdges, { passive: true });
+  window.addEventListener('resize', syncEdges);
+  syncEdges();
 
   /* ── Anchor offset ───────────────────────────────────────────────────────
      Three different things scroll to a section: a fragment (#ai, or an old
@@ -123,7 +151,9 @@
 
   /* ── Scroll-spy ─────────────────────────────────────────────────────────
      While every category is showing, the chip of the section being read is
-     lit (not pressed: nothing is filtered). Resolved from geometry: the group
+     lit (not pressed: nothing is filtered). Lit is an underline, never the
+     bordered pill, which belongs to the pressed filter alone, so "All" and
+     the section in view never look like two filters at once. Resolved from geometry: the group
      that has most recently passed the reading line is the one you are looking
      at. The line sits a few px below where a jump parks a heading, so the
      group you just jumped to counts as passed rather than as approaching. */
@@ -170,7 +200,7 @@
   function queueResolve() {
     if (spyQueued) return;
     spyQueued = true;
-    requestAnimationFrame(function () { spyQueued = false; resolveActive(); });
+    requestAnimationFrame(function () { spyQueued = false; syncRest(); resolveActive(); });
   }
 
   if ('IntersectionObserver' in window) {

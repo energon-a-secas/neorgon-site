@@ -25,7 +25,6 @@
 
   var shelf = document.getElementById('favShelf');
   var grid = document.getElementById('favShelfGrid');
-  var countEl = document.getElementById('favShelfCount');
   var clearBtn = document.getElementById('favClear');
   if (!shelf || !grid) return;
 
@@ -304,10 +303,6 @@
     });
 
     shelf.hidden = items.length === 0;
-    if (countEl) {
-      var pins = items.filter(function (i) { return i.pinned; }).length;
-      countEl.textContent = items.length + ' saved' + (pins ? ' · ' + pins + ' pinned' : '');
-    }
     resetClear();
 
     mountAll();

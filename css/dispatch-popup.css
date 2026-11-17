@@ -136,7 +136,8 @@
 .dispatch-pop__retry { margin-top: 14px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--dispatch-line); border-radius: 10px; color: inherit; background: transparent; font: inherit; cursor: pointer; }
 .dispatch-pop__retry:hover { border-color: var(--pop-accent); }
 @media (max-width: 899px) {
-  .dispatch-dock { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .dispatch-dock { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); min-width: 44px; padding: 0 11px; justify-content: center; }
+  .dispatch-dock__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
   .dispatch-pop { left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); width: auto; max-height: calc(100dvh - 160px - env(safe-area-inset-bottom)); }
   .dispatch-pop__close { width: 44px; height: 44px; }
   .dispatch-story__title { font-size: .9rem; }

@@ -509,14 +509,16 @@
        ghosts, no external destinations (github/gitlab/docker/youtube are not
        ours), no shelf clones, no Soon or archived cards, and, while a category
        view is on, only that view's cards, so M is the size of what was being
-       searched. */
+       searched. The rule itself is views.js's counted(), the one the board's
+       tile counts use, so M equals the number on the pressed tile. */
+    var viewApi = window._neoView;
     function countable(item) {
-      return !ghost.includes(item.id) &&
-             !item.el.classList.contains('external-card') &&
+      if (!item.el.closest('#tools') || ghost.includes(item.id)) return false;
+      if (viewApi && viewApi.counted) return viewApi.counted(item.el);
+      return !item.el.classList.contains('external-card') &&
              !item.el.classList.contains('site-card--echo') &&
              item.el.dataset.status !== 'soon' &&
              item.el.dataset.status !== 'archived' &&
-             !!item.el.closest('#tools') &&
              inView(item.el);
     }
 

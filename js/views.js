@@ -80,16 +80,41 @@
   }
 
   /* ── Counts ─────────────────────────────────────────────────────────────
-     A data label, computed from the catalog: what the tile's filter will show,
-     the archive aside. Never typed into the HTML, so a card shipped, moved or
-     ghosted moves the number with it. */
+     A data label, computed from the catalog: the tools in that view a visitor
+     can open today. Soon and archived cards, the external profiles (GitHub,
+     GitLab, Docker Hub), locked ghosts and shelf clones are shown but not
+     counted, and the Phone apps chip counts apps, not the catalog card that
+     lists them. search.js reads the same countable() for its "N of M" line,
+     so a tile and the line under the search can never disagree. Never typed
+     into the HTML, so a card shipped, moved or ghosted moves the number. */
+  function countable(card) {
+    return !card.classList.contains('external-card') &&
+           !card.classList.contains('ghost-card') &&
+           !card.classList.contains('site-card--echo') &&
+           card.dataset.status !== 'soon' &&
+           card.dataset.status !== 'archived' &&
+           card.style.display !== 'none';
+  }
+
+  /* Counted in a view: open today, a member, and for Phone apps an app. */
+  function counted(card, view) {
+    view = view === undefined ? current : view;
+    if (!countable(card) || !matches(card, view)) return false;
+    return view !== 'apps' || card.classList.contains('app-card');
+  }
+
   function countOf(view) {
     var n = 0;
     groups.forEach(function (g) {
       if (g.dataset.group === 'archive') return;
-      cardsOf(g).forEach(function (c) { if (matches(c, view)) n++; });
+      cardsOf(g).forEach(function (c) { if (counted(c, view)) n++; });
     });
     return n;
+  }
+
+  function noun(view, n) {
+    if (view === 'apps') return n === 1 ? ' app' : ' apps';
+    return n === 1 ? ' tool' : ' tools';
   }
 
   function paintCounts() {
@@ -99,11 +124,11 @@
       slot.textContent = '';
       var num = document.createElement('span');
       num.textContent = n;
-      var noun = document.createElement('span');
-      noun.className = 'visually-hidden';
-      noun.textContent = n === 1 ? ' tool' : ' tools';
+      var word = document.createElement('span');
+      word.className = 'visually-hidden';
+      word.textContent = noun(control.dataset.cat, n);
       slot.appendChild(num);
-      slot.appendChild(noun);
+      slot.appendChild(word);
     });
   }
 
@@ -145,7 +170,7 @@
   function announce() {
     if (!status) return;
     status.textContent = current
-      ? 'Showing ' + viewLabel() + ': ' + countOf(current) + (countOf(current) === 1 ? ' tool.' : ' tools.')
+      ? 'Showing ' + viewLabel() + ': ' + countOf(current) + noun(current, countOf(current)) + '.'
       : 'Showing every category.';
   }
 
@@ -169,18 +194,38 @@
   }
 
   /* Bring the filtered catalog into view when it starts below the reading
-     area, which on a phone is every time: the board fills the first screen. */
+     area, which on a phone is every time: the board fills the first screen.
+     The rail is a fixed bar that appears once the board has scrolled away, so
+     the jump parks the catalog under the header and that bar. */
   function reveal() {
-    var rail = document.getElementById('catRail');
-    var target = rail && !rail.hidden ? rail : catalog;
-    var top = target.getBoundingClientRect().top;
+    var top = catalog.getBoundingClientRect().top;
     if (top > 0 && top < window.innerHeight * 0.55) return;
     var header = document.querySelector('.header-bar');
-    var offset = header ? header.getBoundingClientRect().height : 0;
+    var rail = document.getElementById('catRail');
+    var railH = rail && !rail.hidden ? rail.offsetHeight : 0;
+    var dest = top + window.scrollY - railH - 8;
+    /* The Header Kit hides an autohide bar on any scroll down past 80px, and
+       the rail then docks at the top; counting the bar here would leave its
+       height as an empty band above the catalog. */
+    var hides = header && (header.getAttribute('data-header-autohide') === 'on' ||
+                           header.getAttribute('data-header-mode') === 'app');
+    var headerH = header ? header.getBoundingClientRect().height : 0;
+    if (!(hides && dest > window.scrollY && dest > 80)) dest -= headerH;
     window.scrollTo({
-      top: Math.max(0, top + window.scrollY - offset - 8),
+      top: Math.max(0, dest),
       behavior: reduced.matches ? 'auto' : 'smooth'
     });
+  }
+
+  /* After a keyboard press the tile is off screen once the catalog is in
+     view, so focus moves to the first section heading that is showing; the
+     next Tab then walks the filtered cards instead of jumping back up. */
+  function focusResults() {
+    var first = groups.filter(function (g) { return !g.classList.contains('view-hidden'); })[0];
+    var heading = first && first.querySelector('.group-label');
+    if (!heading) return;
+    if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+    try { heading.focus({ preventScroll: true }); } catch (e) { heading.focus(); }
   }
 
   function set(view, opts) {
@@ -197,6 +242,7 @@
       if (window._neoSoundPing) window._neoSoundPing(view ? 880 : 520, 0.02);
     }
     if (opts.scroll && view) reveal();
+    if (opts.keyboard && view) focusResults();
     return changed;
   }
 
@@ -206,6 +252,7 @@
     matches: function (card) { return matches(card); },
     label: function (view) { return viewLabel(view); },
     count: countOf,
+    counted: function (card) { return counted(card); },
     categories: function () { return categoryIds.slice(); },
     onChange: function (fn) { listeners.push(fn); }
   };
@@ -219,7 +266,8 @@
     if (!control || control.closest('#termOverlay')) return;
     var view = control.dataset.cat;
     var next = view && view === current ? '' : view;
-    set(next, { scroll: !!next, push: true });
+    /* detail 0 is a press by keyboard (Enter or Space), not a pointer. */
+    set(next, { scroll: !!next, push: true, keyboard: e.detail === 0 && !control.closest('#catRail') });
   });
 
   document.addEventListener('neorgon:search', function (e) {
@@ -233,17 +281,24 @@
   });
 
   /* A fragment that points into a hidden section (an old link to #group-fun
-     while Learning is on) would land on nothing; drop the view first. */
-  window.addEventListener('hashchange', function () {
+     while Learning is on) would land on nothing; drop the view first. Run on
+     a hash change and once at first paint, for a link that carries both. */
+  function dropViewForHash() {
     var target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (target && current && target.closest('.view-hidden')) set('', { push: false });
-  });
+    if (target && current && target.closest('.view-hidden')) {
+      set('', { push: false });
+      writeUrl({ c: '' }, false);
+      target.scrollIntoView({ block: 'start', behavior: 'auto' });
+    }
+  }
+  window.addEventListener('hashchange', dropViewForHash);
 
   /* ── First paint ─────────────────────────────────────────────────────── */
   paintCounts();
   var initial = readUrl();
   if (initial.c) set(initial.c, { push: false });
   else apply();
+  dropViewForHash();
   if (initial.q && window._neoSearch) window._neoSearch.set(initial.q);
 
   /* recent.js publishes the New list after this file runs on some loads;
