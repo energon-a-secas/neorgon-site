@@ -1,0 +1,216 @@
+/* ── A category page: neorgon.com/<id>/ ───────────────────────────────────────
+   Written by tools/build-categories.py. One category's tools as a list of
+   cards: name, one line, what it works with, and the link. The page shares the
+   hub's stylesheet (tokens, the void, the card icon masks) and adds only this.
+   No script beyond the header and footer kits. */
+
+.cat-page {
+  padding-top: clamp(18px, 3vw, 30px);
+}
+
+.cat-crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: .8125rem;
+  color: var(--text-muted);
+}
+.cat-crumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: 4px;
+}
+.cat-crumb a:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
+.cat-crumb a:focus-visible { outline: 2px solid var(--cat-accent, #c084fc); outline-offset: 2px; }
+.cat-crumb [aria-current] { color: var(--text-primary); font-weight: 600; }
+
+/* The category says itself once: its icon and its definition. The name is
+   the page's h1, in the header. */
+.cat-mast {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+.cat-mast__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  color: var(--cat-accent);
+  background: color-mix(in oklch, var(--cat-accent) 13%, rgba(0, 12, 24, .82));
+  border: 1px solid color-mix(in oklch, var(--cat-accent) 38%, transparent);
+  box-shadow: var(--shadow-card);
+}
+.cat-mast__svg { width: 32px; height: 32px; }
+.cat-mast__def {
+  max-width: 60ch;
+  font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--text-primary);
+  text-wrap: pretty;
+}
+
+.cat-shelf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 12px;
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.cat-shelf::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in oklch, var(--cat-accent, #94a3b8) 16%, transparent);
+}
+
+.cat-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+  margin: 0 0 32px;
+  padding: 0;
+}
+.cat-item__link {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 8px;
+  align-content: start;
+  height: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  color: var(--text-primary);
+  text-decoration: none;
+  background:
+    linear-gradient(165deg, rgba(255,255,255,.04), rgba(255,255,255,0) 42%),
+    rgba(0, 12, 24, .82);
+  border: 1px solid color-mix(in oklch, var(--card-accent, #818cf8) 18%, rgba(255,255,255,.07));
+  box-shadow: var(--shadow-card);
+  transition: border-color .2s, box-shadow .25s;
+  --card-ink: color-mix(in oklch, var(--card-accent, #818cf8) 62%, #fff);
+}
+@supports (color: oklch(from #000 l c h)) {
+  .cat-item__link { --card-ink: oklch(from var(--card-accent, #818cf8) max(l, .74) c h); }
+}
+a.cat-item__link:hover {
+  border-color: color-mix(in oklch, var(--card-accent, #818cf8) 55%, transparent);
+  box-shadow: var(--shadow-card-hover);
+}
+a.cat-item__link:hover .cat-item__name { text-decoration: underline; text-underline-offset: 3px; }
+a.cat-item__link:focus-visible { outline: 2px solid var(--card-accent, #818cf8); outline-offset: 2px; }
+.cat-item--soon .cat-item__link { border-style: dashed; box-shadow: none; }
+
+.cat-item__icon {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--card-accent, #818cf8) 16%, transparent), rgba(255,255,255,.03));
+  border: 1px solid color-mix(in srgb, var(--card-accent, #818cf8) 22%, rgba(255,255,255,.06));
+}
+.cat-item__icon .card-site-icon { width: 26px; height: 26px; }
+.cat-item__icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* A third-party mark keeps its own drawing, at the size the hub shows it. */
+.cat-item__icon img[src*="/assets/icons/"] { width: 26px; height: 26px; object-fit: contain; }
+
+.cat-item__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cat-item__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.cat-item__name { font-size: 1rem; font-weight: 650; line-height: 1.3; }
+.cat-item__line { font-size: .875rem; line-height: 1.5; color: var(--text-secondary); }
+.cat-pill {
+  padding: 1px 8px;
+  border-radius: 6px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border: 1px solid rgba(255,255,255,.18);
+}
+.cat-pill--soon {
+  color: var(--card-ink);
+  border-color: color-mix(in srgb, var(--card-accent, #818cf8) 40%, transparent);
+}
+.cat-item__facets {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+}
+.cat-item__facet {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--card-ink);
+  border: 1px solid color-mix(in srgb, var(--card-accent, #818cf8) 30%, transparent);
+}
+
+/* The other categories, as links: one page per category, so each is a
+   shareable address and every category reaches every other. */
+.cat-others {
+  margin-top: 8px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+.cat-others ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+.cat-others a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 5px 13px 5px 11px;
+  border-radius: 999px;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(0, 12, 24, .6);
+}
+.cat-others a .cat-icon { width: 15px; height: 15px; background: var(--cat-accent); }
+.cat-others a:hover { color: var(--text-primary); border-color: color-mix(in oklch, var(--cat-accent) 45%, transparent); }
+.cat-others a:focus-visible { outline: 2px solid var(--cat-accent); outline-offset: 2px; }
+.cat-others a[aria-current="page"] {
+  color: var(--text-primary);
+  border-color: var(--cat-accent);
+  box-shadow: inset 0 0 0 1px var(--cat-accent);
+  background: color-mix(in oklch, var(--cat-accent) 12%, rgba(0, 12, 24, .7));
+}
+
+@media (max-width: 700px) {
+  .cat-mast { align-items: flex-start; gap: 14px; }
+  .cat-mast__icon { width: 52px; height: 52px; border-radius: 15px; }
+  .cat-mast__svg { width: 26px; height: 26px; }
+  .cat-list { grid-template-columns: 1fr; }
+}
+@media (pointer: coarse) {
+  .cat-others a, .cat-crumb a { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-item__link { transition: none; }
+}
