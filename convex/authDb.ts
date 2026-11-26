@@ -1,4 +1,4 @@
-import { internalQuery, internalMutation, mutation } from "./_generated/server";
+import { internalMutation, mutation } from "./_generated/server";
 import { v } from "convex/values";
 
 /**
@@ -24,10 +24,16 @@ function lockoutDuration(attempts: number): number {
   return duration;
 }
 
-export const lookup = internalQuery({
+export const lookup = internalMutation({
   args: { username: v.string() },
   handler: async (ctx, { username }) => {
     const now = Date.now();
+    const minute = Math.floor(now / 60_000);
+    const budget = await ctx.db.query("loginBudget").unique();
+    const count = budget?.minute === minute ? budget.count : 0;
+    if (count >= 30) return { locked: true as const, remaining: 60 - Math.floor(now / 1000) % 60 };
+    if (budget) await ctx.db.patch(budget._id, { minute, count: count + 1 });
+    else await ctx.db.insert("loginBudget", { minute, count: 1 });
     const record = await ctx.db
       .query("loginAttempts")
       .withIndex("by_identifier", (q) => q.eq("identifier", username))
@@ -109,15 +115,6 @@ export const upsertUser = internalMutation({
 export const createSession = internalMutation({
   args: { username: v.string(), token: v.string(), expiresAt: v.number() },
   handler: async (ctx, { username, token, expiresAt }) => {
-    const now = Date.now();
-    /* Sweep every expired row, not just this user's. Per-user sweeping leaves
-       one dead row behind for anyone who logs in once and never again, which
-       is the case that makes the table grow without bound. The table only ever
-       holds live logins, so the full scan is a handful of documents. */
-    const all = await ctx.db.query("sessions").collect();
-    for (const row of all) {
-      if (row.expiresAt <= now) await ctx.db.delete(row._id);
-    }
     await ctx.db.insert("sessions", { token, username, expiresAt });
   },
 });
@@ -132,5 +129,15 @@ export const revokeSession = mutation({
       .first();
     if (row) await ctx.db.delete(row._id);
     return { ok: true as const };
+  },
+});
+
+export const prune = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const now = Date.now();
+    const sessions = await ctx.db.query("sessions").withIndex("by_expiry", q => q.lte("expiresAt", now)).take(200);
+    const attempts = await ctx.db.query("loginAttempts").withIndex("by_last_attempt", q => q.lt("lastAttempt", now - 86400000)).take(200);
+    for (const row of [...sessions, ...attempts]) await ctx.db.delete(row._id);
   },
 });

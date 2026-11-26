@@ -261,7 +261,6 @@
         connected: connected,
         seq: lastSeq,
         theme: current ? current.theme : null,
-        by: current ? current.by : null,
         at: current ? current.at : null,
         armed: document.documentElement.getAttribute(ATTR) === 'armed',
         reduced: !!reduced.matches,

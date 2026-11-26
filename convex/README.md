@@ -1,3 +1,17 @@
+## Hub administration
+
+Run `make install` at the repository root to install the locked Convex CLI,
+bcryptjs, and TypeScript locally. Use `make convex-login` to authorize this
+computer in your browser and `make convex-status` to check the account.
+Run `make typecheck` before publishing backend changes.
+
+The live hub uses the development deployment `quaint-cobra-151`.
+To publish to that instance from the repository root, run
+`CONVEX_DEPLOYMENT=dev:quaint-cobra-151 ./node_modules/.bin/convex dev --once`.
+
+The site's admin terminal has separate credentials. Enter `login USERNAME`
+and type the password at the masked prompt.
+
 # Welcome to your Convex functions directory!
 
 Write your Convex functions here.

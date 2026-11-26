@@ -28,7 +28,7 @@ export const get = query({
       .withIndex("by_key", (q) => q.eq("key", KEY))
       .first();
     if (!row) return null;
-    return { theme: row.theme, seq: row.seq, by: row.by, at: row.at };
+    return { theme: row.theme, seq: row.seq, at: row.at };
   },
 });
 

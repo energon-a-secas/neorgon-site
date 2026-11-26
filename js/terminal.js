@@ -7,6 +7,7 @@
   let histIdx = -1;
 
   /* ── Auth state ── */
+  let pendingLogin = null;
   let authedUser = null;
   /* Server-side half of the session, minted by auth:login. Lives in this
      closure only, never in storage: the same lifetime authedUser has. It is
@@ -32,7 +33,7 @@
   /* ── Neorgon account (Clerk), a second and separate login ─────────────────
      Two logins live in this terminal and they are deliberately unconnected:
 
-       login <u> <p>   a row in the Convex `users` table. Grants authCommands:
+       login <u>   a row in the Convex `users` table. Grants authCommands:
                        ghost, broadcast, interfere. A handful of these exist and
                        they are not handed out.
        signin          the Neorgon account that already works on memes, sash,
@@ -313,7 +314,15 @@
      Focus counts as ours while it is in the terminal or has fallen to <body>
      (a click on the backdrop); focus already elsewhere is left alone, which is
      what keeps the Auth Kit's sign-in dialog working on top of it. */
+  function endPasswordPrompt() {
+    pendingLogin = null;
+    input.value = '';
+    input.type = 'text';
+    input.setAttribute('aria-label', 'Terminal command');
+  }
+
   function closeTerm(handBack = true) {
+    if (pendingLogin) endPasswordPrompt();
     const here = document.activeElement;
     const ours = !here || here === document.body || overlay.contains(here);
     overlay.classList.remove('open');
@@ -520,7 +529,7 @@
       addLine('  sites: where this account has been used', 'sys');
       addLine('', 'sys');
       addLine('Site admin (a different account, not this one):', 'sys');
-      addLine('  login <u> <p>: authenticate for the admin commands', 'sys');
+      addLine('  login <u>: authenticate for the admin commands', 'sys');
       addLine('', 'sys');
       addLine('Tab completes commands and tool names. ↑ / ↓ walk history.', 'sys');
       addLine('', 'sys');
@@ -897,20 +906,23 @@
       }
     },
 
-    async login(args) {
+    async login(username, password) {
       if (authedUser) {
         addLine(`Already logged in as ${authedUser}. Use "logout" first.`, 'err');
         return;
       }
 
-      const parts = (args || '').trim().split(/\s+/);
-      if (parts.length < 2 || !parts[0]) {
-        addLine('Usage: login <username> <password>', 'err');
+      if (!username || /\s/.test(username) || username.length > 128) {
+        addLine('Usage: login <username>', 'err');
         return;
       }
-
-      const [username, ...passArr] = parts;
-      const password = passArr.join(' ');
+      if (password === undefined) {
+        pendingLogin = username;
+        input.type = 'password';
+        input.setAttribute('aria-label', 'Admin password');
+        addLine('Enter your password:', 'sys');
+        return;
+      }
 
       const check = checkClientRateLimit();
       if (check.blocked) {
@@ -983,7 +995,7 @@
         addLine('This account works on every neorgon.com site. "sites" lists them.', 'sys');
         /* Named, because someone who typed one login and got another's
            permissions would be right to be confused about which they have. */
-        addLine('Admin commands still need "login <user> <pass>"; that is a separate account.', 'sys');
+        addLine('Admin commands still need "login <user>"; that is a separate account.', 'sys');
       } else {
         addLine('Sign-in dismissed.', 'sys');
       }
@@ -1113,7 +1125,7 @@
           const client = await getConvex();
           const row = await client.query('interference:get', {});
           if (!row || !row.theme) { addLine('Interference: released.', 'sys'); return; }
-          addLine(`Interference: ${row.theme}, set by ${row.by} ${sinceLabel(row.at)}.`, 'sys');
+          addLine(`Interference: ${row.theme}, set ${sinceLabel(row.at)}.`, 'sys');
         } catch (err) {
           addLine('Connection failed.', 'err');
         }
@@ -1166,6 +1178,15 @@
   async function exec(raw) {
     const trimmed = raw.trim();
     if (!trimmed) return;
+    if (/^login(?:\s|$)/i.test(trimmed)) {
+      const parts = trimmed.split(/\s+/);
+      if (parts.length > 2) {
+        addLine('Enter login followed by your username. Enter your password at the prompt.', 'err');
+        return;
+      }
+      await publicCommands.login(parts[1]);
+      return;
+    }
     history.push(trimmed);
     histIdx = history.length;
 
@@ -1180,7 +1201,7 @@
       await publicCommands[key](args);
     } else if (authCommands[key]) {
       if (!authedUser) {
-        addLine(`"${key}" requires authentication. Use "login <user> <pass>".`, 'err');
+        addLine(`"${key}" requires authentication. Use "login <user>".`, 'err');
       } else {
         await authCommands[key](args);
       }
@@ -1251,6 +1272,19 @@
 
   /* ── Input handling ── */
   input.addEventListener('keydown', e => {
+    if (pendingLogin && e.key === 'Enter') {
+      e.preventDefault();
+      const username = pendingLogin;
+      const password = input.value;
+      endPasswordPrompt();
+      void publicCommands.login(username, password);
+      return;
+    }
+    if (pendingLogin && ['ArrowUp', 'ArrowDown', 'Tab'].includes(e.key)) {
+      if (e.key === 'Tab') endPasswordPrompt();
+      else e.preventDefault();
+      return;
+    }
     /* Completion only while the terminal is open, and never on Shift+Tab: the
        input used to sit invisible in the tab order, and a Tab that always
        completes was a trap anyone tabbing through the page fell into. */

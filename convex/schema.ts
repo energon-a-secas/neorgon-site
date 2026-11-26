@@ -7,12 +7,14 @@ export default defineSchema({
     passwordHash: v.string(),
   }).index("by_username", ["username"]),
 
+  loginBudget: defineTable({ minute: v.number(), count: v.number() }),
+
   loginAttempts: defineTable({
     identifier: v.string(),
     attempts: v.number(),
     lastAttempt: v.number(),
     lockedUntil: v.number(),
-  }).index("by_identifier", ["identifier"]),
+  }).index("by_identifier", ["identifier"]).index("by_last_attempt", ["lastAttempt"]),
 
   /**
    * Server-side proof that a browser logged in.
@@ -26,7 +28,7 @@ export default defineSchema({
     token: v.string(),
     username: v.string(),
     expiresAt: v.number(),
-  }).index("by_token", ["token"]),
+  }).index("by_token", ["token"]).index("by_expiry", ["expiresAt"]),
 
   /**
    * Exactly one row, `key = "hub"`. `theme` is the forced theme id, or null

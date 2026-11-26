@@ -17,10 +17,9 @@
   // state, renaming it discards that state silently and reopens the bulletin for
   // everyone, and there is no migration path back. publishing.md section 11
   // forbids renaming a live site's storage key. Same reason this file and its
-  // CSS keep their names. Port 8873 is the dev half and did not move.
+  // CSS keep their names.
   var KEY = 'neorgon-dispatch-seen';
-  var local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-  var BASE = local ? 'http://localhost:8873/' : 'https://antenne.neorgon.com/';
+  var BASE = 'https://antenne.neorgon.com/';
   var desktop = window.matchMedia('(min-width: 900px)');
   var MARK_DAYS = 14;
   // The previous visit is fixed once per browsing session: the date the last

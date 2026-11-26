@@ -43,3 +43,16 @@ hooks:
 	@git config core.hooksPath .githooks
 	@echo "git hooks enabled from .githooks/ — 'make check' now runs on commit"
 	@echo "undo with: git config --unset core.hooksPath"
+
+.PHONY: install convex-login convex-status typecheck
+install:
+	npm ci --prefix . --workspaces=false
+
+convex-login: install
+	./node_modules/.bin/convex login
+
+convex-status:
+	./node_modules/.bin/convex login status
+
+typecheck:
+	./node_modules/.bin/tsc -p convex

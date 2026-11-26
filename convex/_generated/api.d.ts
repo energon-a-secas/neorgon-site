@@ -10,6 +10,7 @@
 
 import type * as auth from "../auth.js";
 import type * as authDb from "../authDb.js";
+import type * as crons from "../crons.js";
 import type * as interference from "../interference.js";
 
 import type {
@@ -21,6 +22,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   authDb: typeof authDb;
+  crons: typeof crons;
   interference: typeof interference;
 }>;
 

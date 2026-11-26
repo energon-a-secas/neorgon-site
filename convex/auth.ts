@@ -40,11 +40,11 @@ export const login = action({
   handler: async (ctx, { username, password }): Promise<LoginResult> => {
     const normalized = username.toLowerCase().trim();
 
-    if (password.length === 0 || password.length > 200) {
+    if (!normalized || username.length > 128 || password.length === 0 || password.length > 200) {
       return { ok: false as const, error: GENERIC_ERROR };
     }
 
-    const state: any = await ctx.runQuery(internal.authDb.lookup, { username: normalized });
+    const state: any = await ctx.runMutation(internal.authDb.lookup, { username: normalized });
 
     if (state.locked) {
       return {
@@ -66,7 +66,7 @@ export const login = action({
     }
 
     if (!state.passwordHash || !valid) {
-      await ctx.runMutation(internal.authDb.recordFailure, { username: normalized });
+      if (state.passwordHash) await ctx.runMutation(internal.authDb.recordFailure, { username: normalized });
       return { ok: false as const, error: GENERIC_ERROR };
     }
 
