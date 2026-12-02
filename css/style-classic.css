@@ -1,0 +1,147 @@
+/* Classic style: html[data-style="classic"]. See js/constellation.js.
+
+   The board's own twelve buttons become compact pills (icon, name, count)
+   placed on two orbits by js/constellation.js, over a canvas it draws. Every
+   rule is scoped to the style so Clean and ASCII pay nothing for it.
+
+   Two layouts. `.classic-orbit` (added by the script, desktop only) is the
+   chart; without it the pills wrap in a row, which is the phone layout and
+   also what Classic degrades to if the script never runs, so the twelve
+   controls are never stacked on top of each other. */
+
+/* The canvas is placed against the fold, beside the board rather than inside
+   it: a <ul> may only hold list items. */
+html[data-style="classic"] .fold { position: relative; }
+
+html[data-style="classic"] .classic-sky {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+/* style.css drops the board while a query is typed; its sky goes with it. */
+html[data-style="classic"] body.search-active .classic-sky { display: none; }
+
+/* ── The pills ────────────────────────────────────────────────────────── */
+html[data-style="classic"] .cat-board {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px auto 4px;
+}
+html[data-style="classic"] .cat-board > li { flex: none; }
+
+html[data-style="classic"] .cat-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: color-mix(in oklch, var(--tile-accent) 10%, rgba(2, 10, 24, .78));
+  border: 1px solid color-mix(in oklch, var(--tile-accent) 38%, transparent);
+  box-shadow: 0 0 10px color-mix(in oklch, var(--tile-accent) 14%, transparent);
+  scale: var(--pill-depth, 1);
+  transition: border-color .2s, box-shadow .3s, filter .3s, scale .3s;
+}
+html[data-style="classic"] .cat-tile > .cat-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+html[data-style="classic"] .cat-tile > .cat-icon::before { inset: 7px; }
+html[data-style="classic"] .cat-tile__name {
+  font-size: .78rem;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: color-mix(in oklch, var(--tile-accent) 45%, #fff);
+}
+html[data-style="classic"] .cat-tile__count {
+  min-width: 22px;
+  padding: 0 6px;
+  font-size: .6875rem;
+}
+/* The samples are the board's third way of naming a category; a pill has
+   room for two (icon and name). Hidden here, they stay in the clean board. */
+html[data-style="classic"] .cat-tile__samples { display: none; }
+
+/* Lit: hover, keyboard focus and pressed all bring the pill forward, and
+   js/constellation.js brightens that pill's routes to match. */
+html[data-style="classic"] .cat-tile:hover,
+html[data-style="classic"] .cat-tile:focus-visible,
+html[data-style="classic"] .cat-tile[aria-pressed="true"] {
+  scale: calc(var(--pill-depth, 1) * 1.06);
+  border-color: var(--tile-accent);
+  filter: brightness(1.12);
+  box-shadow:
+    0 0 14px color-mix(in oklch, var(--tile-accent) 55%, transparent),
+    0 0 40px color-mix(in oklch, var(--tile-accent) 25%, transparent);
+}
+/* Pressed keeps the clean board's shape cue (a ring inside the border and
+   the filled count from style.css), so it never rests on colour alone. */
+html[data-style="classic"] .cat-tile[aria-pressed="true"] {
+  background: color-mix(in oklch, var(--tile-accent) 24%, rgba(2, 10, 24, .86));
+  box-shadow:
+    inset 0 0 0 1px var(--tile-accent),
+    0 0 14px color-mix(in oklch, var(--tile-accent) 55%, transparent),
+    0 0 40px color-mix(in oklch, var(--tile-accent) 25%, transparent);
+}
+
+/* ── The chart (desktop) ──────────────────────────────────────────────── */
+@media (min-width: 701px) {
+  html[data-style="classic"] .fold {
+    padding-top: clamp(26px, 4vw, 44px);
+    padding-bottom: clamp(24px, 3.4vw, 36px);
+  }
+  html[data-style="classic"] .cat-board.classic-orbit {
+    display: block;
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    /* A floor, not a fixed size: js/constellation.js grows the box when the
+       pills would otherwise touch, and writes that height inline. */
+    height: clamp(270px, 29vw, 330px);
+    margin: 46px auto 50px;
+    /* The old hero's nebula, held still: the fold's one ambient motion is
+       the starfield, so the glow answers nothing and does not move. */
+    background:
+      radial-gradient(ellipse 50% 46% at 50% 50%, rgba(129, 140, 248, .10), transparent 70%),
+      radial-gradient(ellipse 30% 28% at 50% 50%, rgba(192, 132, 252, .09), transparent 75%);
+    border-radius: 50%;
+  }
+  html[data-style="classic"] .cat-board.classic-orbit > li {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    z-index: 1;
+  }
+  html[data-style="classic"] .cat-board.classic-orbit > li:hover,
+  html[data-style="classic"] .cat-board.classic-orbit > li:focus-within { z-index: 2; }
+  html[data-style="classic"] .cat-board.classic-orbit .cat-tile {
+    min-height: 40px;
+    /* Depth reads as distance with opacity as well as size, as it did. */
+    opacity: calc(.7 + .3 * var(--pill-depth, 1));
+  }
+  html[data-style="classic"] .cat-board.classic-orbit .cat-tile:hover,
+  html[data-style="classic"] .cat-board.classic-orbit .cat-tile:focus-visible,
+  html[data-style="classic"] .cat-board.classic-orbit .cat-tile[aria-pressed="true"] { opacity: 1; }
+}
+
+/* ── Phones ───────────────────────────────────────────────────────────── */
+/* No chart and no canvas: a wrapped row of pills a thumb can hit. */
+@media (max-width: 700px) {
+  html[data-style="classic"] .classic-sky { display: none; }
+  html[data-style="classic"] .cat-board { gap: 8px 6px; margin: 4px 0 2px; }
+  html[data-style="classic"] .cat-tile { scale: none; }
+  html[data-style="classic"] .cat-tile:hover,
+  html[data-style="classic"] .cat-tile[aria-pressed="true"] { scale: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-style="classic"] .cat-tile { transition: none; }
+}

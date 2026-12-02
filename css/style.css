@@ -3296,6 +3296,38 @@ body.search-active #tools {
   background: #d8b4fe;
   border-color: #d8b4fe;
 }
+/* The style switch (js/style.js): Clean, Classic, ASCII. A quiet segmented
+   control at the end of the fold's meta row; the pressed one is filled. */
+.style-switch {
+  display: inline-flex;
+  margin-left: auto;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(255,255,255,.04);
+}
+.style-switch button {
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+.style-switch button + button { border-left: 1px solid rgba(255,255,255,.1); }
+.style-switch button:hover { color: var(--text-primary); background: rgba(255,255,255,.07); }
+.style-switch button:focus-visible { outline: 2px solid #c084fc; outline-offset: -2px; }
+.style-switch button[aria-pressed="true"] { color: #fff; background: rgba(192,132,252,.3); }
+@media (max-width: 700px) {
+  .style-switch { margin-left: 0; order: 4; }
+  .style-switch button { min-height: 44px; padding: 4px 16px; }
+}
 .new-line__items { display: flex; flex-wrap: wrap; gap: 4px 16px; min-width: 0; }
 .new-line__item { white-space: nowrap; }
 .new-line__item a {
