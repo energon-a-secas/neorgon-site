@@ -168,11 +168,11 @@
           </div>
           <div class="settings-row">
             <span class="settings-label">Sound effects</span>
-            <button class="settings-toggle on" id="togSound" role="switch" aria-checked="true" aria-label="Toggle sound"></button>
+            <button class="settings-toggle" id="togSound" role="switch" aria-checked="false" aria-label="Toggle sound"></button>
           </div>
           <div class="settings-row settings-row--pointer">
             <span class="settings-label">Cursor glow</span>
-            <button class="settings-toggle on" id="togGlow" role="switch" aria-checked="true" aria-label="Toggle glow"></button>
+            <button class="settings-toggle" id="togGlow" role="switch" aria-checked="false" aria-label="Toggle glow"></button>
           </div>
           <div class="settings-row">
             <span class="settings-label">Card previews</span>
@@ -245,12 +245,32 @@
        problem" lives in <title> and og:title only. No headline, no count of
        the catalog, no age: the board and the New line are the evidence. -->
   <section class="fold" aria-label="Find a tool">
+    <!-- One sentence of what the hub is, for a visitor who has never heard of
+         Neorgon. It names what the tools are like, never how many (D11). -->
+    <p class="fold-lede">Small, free tools that each do one job. No sign-up, nothing to install.</p>
     <div class="hero-search-wrap">
       <input class="hero-search" id="heroSearch" type="text" placeholder="Find a tool: org chart, kanji, on-call…" aria-label="Search tools" autocomplete="off" spellcheck="false">
       <svg class="hero-search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
       <button class="hero-search-clear" id="searchClear" aria-label="Clear search">&times;</button>
       <span class="search-hint" aria-hidden="true">/</span>
     </div>
+
+    <!-- Start here: a short, hand-picked row for a first visit, so the first
+         screen recommends something instead of only sorting. Plain links, not
+         .site-card, so nothing here is counted, cloned or searched twice.
+         Hidden while a search or a view is on, like the rest of the browse
+         surface. Keep it to six. -->
+    <nav class="start-here" aria-labelledby="start-here-heading">
+      <h2 class="start-here__label" id="start-here-heading">Start here</h2>
+      <ul class="start-here__list">
+        <li><a href="https://infradrills.neorgon.com/"><b>Infra Drills</b><span>Break-fix drills for AWS, Kubernetes and CI</span></a></li>
+        <li><a href="https://runbook.neorgon.com/"><b>Incident Runbook</b><span>Pick an alert, get a response plan</span></a></li>
+        <li><a href="https://snippets.neorgon.com/"><b>Snippets</b><span>Shell commands you keep forgetting</span></a></li>
+        <li><a href="https://releve.neorgon.com/"><b>Releve</b><span>Price your Claude Code transcripts</span></a></li>
+        <li><a href="https://pathfinder.neorgon.com/"><b>Pathfinder</b><span>A strategy canvas that finds the gaps</span></a></li>
+        <li><a href="https://resume.neorgon.com/"><b>Resume Forge</b><span>YAML in, a clean CV out</span></a></li>
+      </ul>
+    </nav>
 
     <!-- The twelve categories. Each tile filters the catalog below to its
          category (js/views.js) and the address becomes ?c=<id>. Built from the
