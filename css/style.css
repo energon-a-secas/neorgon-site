@@ -2398,6 +2398,8 @@ body.search-active .sites-grid {
    query hit. */
 body.search-active #catBoard,
 body.search-active .fold-meta,
+body.search-active .start-here,
+body.view-active .start-here,
 body.search-active #favShelf,
 body.view-active #favShelf,
 body.search-active .cat-rail {
@@ -3953,4 +3955,70 @@ body.palette-open { overflow: hidden; }
   0%    { opacity: 0; }
   33.3% { opacity: .6; }
   100%  { opacity: 0; }
+}
+
+/* ── The fold's lede and the Start here row ─────────────────────────────
+   One plain sentence above the search field, and six hand-picked tools under
+   it, so a first visit gets a recommendation before it gets a taxonomy. The
+   row is plain links in a quiet strip: no card chrome, no accents, nothing
+   that moves. It leaves with the rest of the browse surface during a search
+   or a view (see "Search is a mode, not a filter"). */
+.fold-lede {
+  margin: 0 0 12px;
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.start-here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+  margin: 0 0 16px;
+}
+.start-here__label {
+  margin: 0;
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.start-here__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.start-here__list a {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.03);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: border-color .2s, background-color .2s;
+}
+.start-here__list a:hover {
+  border-color: rgba(255,255,255,.34);
+  background: rgba(255,255,255,.06);
+}
+.start-here__list a:focus-visible {
+  outline: 2px solid #c084fc;
+  outline-offset: 2px;
+}
+.start-here__list b { font-size: .9375rem; font-weight: 700; }
+.start-here__list span { font-size: .8125rem; color: var(--text-secondary); }
+@media (max-width: 1023px) {
+  .start-here__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .start-here__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .start-here__list span { display: none; }
 }

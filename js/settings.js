@@ -4,7 +4,9 @@
   const panel = document.getElementById('settingsPanel');
   if (!btn || !panel) return;
 
-  const defaults = { sound: true, glow: true, previews: false, bg: 'stars', musicAutoMatch: true, musicTrack: null };
+  /* Quiet by default: sound and the cursor glow are opt-in, so a first visit
+     is a list of tools, not a show. A visitor who turned them on keeps them. */
+  const defaults = { sound: false, glow: false, previews: false, bg: 'stars', musicAutoMatch: true, musicTrack: null };
 
   function loadPrefs() {
     try { return Object.assign({}, defaults, JSON.parse(localStorage.getItem(PREFS_KEY))); }
