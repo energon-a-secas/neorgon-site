@@ -281,6 +281,29 @@
     });
   }
 
+  /* ── The line in the fold ─────────────────────────────────────────────────
+     The shelf sits under the whole fold, so a returning visitor met six
+     suggestions before their own tools. The same list as plain links, first. */
+  function renderLine() {
+    var line = document.getElementById('favLine');
+    var list = document.getElementById('favLineList');
+    if (!line || !list) return;
+    list.textContent = '';
+    ordered().forEach(function (it) {
+      var card = cardFor(it.id);
+      var href = card && (card.getAttribute('href') || (card.querySelector('.card-subtool-popup a[href]') || { getAttribute: function () { return ''; } }).getAttribute('href'));
+      if (!href) return;
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = href;
+      a.textContent = ((card.querySelector('.card-name') || {}).textContent || it.id).trim();
+      a.style.setProperty('--card-accent', card.style.getPropertyValue('--card-accent') || '#c084fc');
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    line.hidden = !list.children.length;
+  }
+
   /* ── The shelf ────────────────────────────────────────────────────────── */
   function render() {
     grid.textContent = '';
@@ -303,6 +326,7 @@
     });
 
     shelf.hidden = items.length === 0;
+    renderLine();
     resetClear();
 
     mountAll();
