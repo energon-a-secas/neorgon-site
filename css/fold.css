@@ -1,0 +1,109 @@
+/* ── The fold's words and paths: the lede, the shelf line, a returning
+   visitor's favourites, the six jobs, and the empty search.
+   Its own file because css/style.css is four thousand lines long. */
+
+.fold-lede {
+  margin: 0 0 4px;
+  font-size: clamp(1.125rem, 1.9vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+.fold-shelf { margin: 0 0 14px; font-size: .9375rem; line-height: 1.5; color: var(--text-secondary); }
+.fold-shelf a { color: #f0a6f1; font-weight: 700; text-underline-offset: 3px; }
+.fold-shelf a:hover { color: #fff; }
+
+.jobs__label { margin: 0 0 8px; font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+
+/* The Energon magenta marks a way in: the search field's focus, the jobs, the
+   shelf. The categories under them keep their own colours. */
+.jobs { margin: 0 0 18px; }
+.jobs__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.job {
+  padding: 10px 14px 6px;
+  border: 1px solid rgb(227 38 228 / 34%);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgb(227 38 228 / 15%), rgb(124 58 237 / 9%) 45%, rgb(0 12 24 / 55%));
+}
+.job__name { margin: 0; font-size: .9375rem; font-weight: 700; line-height: 1.35; color: var(--text-primary); }
+.job__tools { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; }
+.job__tools a,
+.fav-line__list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: .875rem;
+  font-weight: 600;
+  color: #dcc6ff;
+  text-decoration: underline;
+  text-decoration-color: rgb(220 198 255 / 38%);
+  text-underline-offset: 4px;
+}
+.job__tools a:hover { color: #fff; text-decoration-color: currentColor; }
+.job__tools a:focus-visible,
+.fav-line__list a:focus-visible,
+.fold-shelf a:focus-visible,
+.search-suggest button:focus-visible { outline: 2px solid #f0a6f1; outline-offset: 2px; border-radius: 6px; }
+
+.fav-line { margin: 0 0 14px; }
+.fav-line[hidden] { display: none; }
+.fav-line__list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fav-line__list a {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--card-accent) 60%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--card-accent) 14%, transparent);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.fav-line__list a:hover { background: color-mix(in srgb, var(--card-accent) 26%, transparent); }
+
+.search-no-results p { margin: 0 0 12px; }
+.search-suggest { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.search-suggest button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 5%);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: .9375rem;
+  cursor: pointer;
+}
+.search-suggest button:hover { border-color: #f0a6f1; }
+.search-suggest .search-suggest__all { border-color: rgb(227 38 228 / 60%); }
+
+@media (max-width: 1023px) { .jobs__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* On a phone the jobs run sideways, one card and a glimpse of the next, so the
+   categories stay within a thumb's reach of the search field. */
+@media (max-width: 700px) {
+  .jobs__list {
+    display: flex;
+    margin-inline: calc(var(--layout-gutter, 16px) * -1);
+    padding-inline: var(--layout-gutter, 16px);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--layout-gutter, 16px);
+    scrollbar-width: none;
+  }
+  .job { flex: 0 0 78%; scroll-snap-align: start; }
+  .job__tools a { min-height: 44px; }
+  .fav-line__list a { min-height: 44px; }
+}
+
+/* The other two looks and the light background keep their own ink. */
+html[data-style="ascii"] .job,
+html[data-style="ascii"] .fav-line__list a,
+html[data-style="ascii"] .search-suggest button { border-radius: 0; border-color: var(--a-line, currentColor); background: none; }
+html[data-style="ascii"] :is(.job__tools a, .fold-shelf a, .fav-line__list a) { color: var(--a-ink, inherit); }
+body.intervention-bg :is(.fold-lede, .fold-shelf, .jobs__label, .job__name, .job__tools a, .fold-shelf a, .fav-line__list a, .search-suggest button) { color: #111; }
+body.intervention-bg .job { background: rgb(227 38 228 / 6%); }

@@ -221,6 +221,18 @@
       return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
     });
 
+    /* Still nothing: words in any order, synonyms, then spelling
+       (js/search-match.js). `how` lets the page say which it was. */
+    var how = '', readAs = '';
+    if (!hits.length && window._neoMatch) {
+      var found = window._neoMatch.find(q, list.filter(function (i) { return i.el.closest('#tools'); }));
+      if (found) {
+        how = found.how;
+        readAs = found.query;
+        found.hits.forEach(function (h) { if (byId[h.id]) hits.push(byId[h.id]); });
+      }
+    }
+
     var matchedIds = new Set(hits.map(function (h) { return h.id; }));
 
     /* A category is lit if the query names it, if its synonyms carry the
@@ -234,7 +246,7 @@
     });
 
     return { hits: hits, order: hits.map(function (h) { return h.id; }),
-             matchedIds: matchedIds, lit: lit };
+             matchedIds: matchedIds, lit: lit, how: how, readAs: readAs };
   }
 
   var isFiltering = false;
@@ -405,6 +417,42 @@
     catsEl.appendChild(frag);
   }
 
+  /* Nothing matched, even loosely. Say what was searched, then offer searches
+     that do work and the way back to the categories. */
+  var SUGGESTED = ['org chart', 'resume', 'incident', 'flashcards', 'collage', 'slides'];
+
+  function renderNoResults(q, scope) {
+    noResults.textContent = '';
+    var line = document.createElement('p');
+    line.textContent = (scope ? 'Nothing in ' + scope : 'No tool') + ' matches “' + q + '”.';
+    var row = document.createElement('p');
+    row.className = 'search-suggest';
+    row.appendChild(document.createTextNode('Try '));
+    SUGGESTED.forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = s;
+      b.addEventListener('click', function () { ask(s); });
+      row.appendChild(b);
+    });
+    var all = document.createElement('button');
+    all.type = 'button';
+    all.className = 'search-suggest__all';
+    all.textContent = 'Browse all tools';
+    all.addEventListener('click', function () { ask(''); });
+    row.appendChild(all);
+    noResults.appendChild(line);
+    noResults.appendChild(row);
+  }
+
+  function ask(q) {
+    if (window._neoView && window._neoView.get()) window._neoView.set('', { push: true });
+    input.value = q;
+    kbdClear();
+    doFilter();
+    input.focus();
+  }
+
   /* Every path that changes the query (typing, the clear button, Escape, a
      tag click, the terminal's `search`) ends here, so this is where the page
      says what the query now is: js/views.js keeps ?q= in the address from
@@ -563,13 +611,14 @@
     var scope = window._neoView && window._neoView.get() ? window._neoView.label() : '';
     if (visible === 0 && soonVisible === 0 && externalVisible === 0 &&
         archivedVisible === 0) {
-      noResults.textContent = scope ? 'Nothing in ' + scope + ' matches your search.'
-                                    : 'No tools match your search.';
+      renderNoResults(input.value.trim(), scope);
       noResults.classList.add('show');
       countEl.textContent = '';
     } else {
       noResults.classList.remove('show');
       var parts = [];
+      if (ranked.how === 'typo') parts.push('Showing “' + ranked.readAs + '”');
+      if (ranked.how === 'some') parts.push('No exact match. Closest tools');
       if (visible > 0) parts.push(visible + ' of ' + total + ' tools');
       if (soonVisible > 0) parts.push(soonVisible + ' coming soon');
       if (externalVisible > 0) {

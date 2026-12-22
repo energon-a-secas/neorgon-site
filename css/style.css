@@ -5,7 +5,7 @@
   --font: 'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   --text-primary: #f0f4ff;
   --text-secondary: #9eb0d4;
-  --text-muted: rgba(172, 188, 218, 0.78);
+  --text-muted: rgba(182, 197, 225, 0.88);
   --border: rgba(255,255,255,.08);
   --border-glow: rgba(255,255,255,.15);
   --surface: rgba(255,255,255,.12);
@@ -222,10 +222,10 @@ body {
 
 /* Result count */
 .search-count {
-  font-size: .75rem;
+  font-size: .875rem;
   color: var(--text-muted);
   margin-bottom: 14px;
-  height: 16px;
+  min-height: 20px;
   transition: opacity .2s;
 }
 .search-count:empty { display: none; }
@@ -238,7 +238,7 @@ body {
   text-align: center;
   padding: 44px 16px;
   color: var(--text-muted);
-  font-size: .95rem;
+  font-size: 1.0625rem;
   display: none;
 }
 .search-no-results.show { display: block; }
@@ -640,10 +640,9 @@ span.card-site-icon {
 }
 
 .card-domain {
-  font-size: .72rem;
+  font-size: .8125rem;
   font-weight: 600;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  letter-spacing: .03em;
   color: var(--card-ink, #a5b4fc);
   margin-top: 2px;
 }
@@ -654,7 +653,7 @@ span.card-site-icon {
   line-height: 1.3;
 }
 .card-desc {
-  font-size: .875rem;
+  font-size: .9375rem;
   color: var(--text-secondary);
   line-height: 1.6;
   flex: 1;
@@ -695,7 +694,7 @@ span.card-site-icon {
   top: 0;
   right: var(--tag-strip-w, 0px);
   cursor: pointer;
-  font-size: .68rem;
+  font-size: .75rem;
   font-weight: 700;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -736,10 +735,9 @@ span.card-site-icon {
   background: color-mix(in srgb, var(--card-accent, #818cf8) 18%, transparent);
 }
 .card-tag {
-  font-size: .68rem;
+  font-size: .75rem;
   font-weight: 600;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  letter-spacing: .02em;
   padding: 3px 8px;
   border-radius: 10px;
   border: 1px solid;
@@ -847,7 +845,7 @@ span.card-site-icon {
   font-size: .75rem;
   line-height: 1.5;
 }
-.settings-help { font-size: .72rem; line-height: 1.5; color: var(--text-muted); max-width: 32ch; margin: 4px 0 12px; }
+.settings-help { font-size: .75rem; line-height: 1.5; color: var(--text-muted); max-width: 32ch; margin: 4px 0 12px; }
 @media (hover: none) {
   .card-preview-toggle { width: 44px; height: 44px; margin-top: -14px; opacity: .6; }
 }
@@ -1167,7 +1165,7 @@ span.card-site-icon {
   gap: 5px;
   margin-left: auto;
   flex-shrink: 0;
-  font-size: .6rem;
+  font-size: .75rem;
   font-weight: 800;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -1845,7 +1843,7 @@ body.settings-open .dispatch-dock { visibility: hidden; }
   transition: opacity .25s, transform .25s var(--ease-out), visibility 0s;
 }
 .settings-title {
-  font-size: .72rem;
+  font-size: .75rem;
   font-weight: 600;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -1910,7 +1908,7 @@ body.settings-open .dispatch-dock { visibility: hidden; }
 }
 .settings-link:hover { background: rgba(255,255,255,.06); }
 .settings-link-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-.settings-link-sub { font-size: .72rem; line-height: 1.4; color: var(--text-muted); }
+.settings-link-sub { font-size: .75rem; line-height: 1.4; color: var(--text-muted); }
 .settings-link svg { width: 16px; height: 16px; flex: none; opacity: .6; }
 .settings-hint {
   font-size: .7rem;
@@ -2398,8 +2396,10 @@ body.search-active .sites-grid {
    query hit. */
 body.search-active #catBoard,
 body.search-active .fold-meta,
-body.search-active .start-here,
-body.view-active .start-here,
+body.search-active .jobs,
+body.view-active .jobs,
+body.search-active .fav-line,
+body.view-active .fav-line,
 body.search-active #favShelf,
 body.view-active #favShelf,
 body.search-active .cat-rail {
@@ -2451,7 +2451,7 @@ body.search-active #tools {
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: .68rem;
+  font-size: .75rem;
   font-weight: 600;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -3054,7 +3054,7 @@ body.search-active #tools {
   margin-left: auto;
   margin-right: 8px;
   align-self: center;
-  font-size: .6rem;
+  font-size: .75rem;
   font-weight: 800;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -3955,70 +3955,4 @@ body.palette-open { overflow: hidden; }
   0%    { opacity: 0; }
   33.3% { opacity: .6; }
   100%  { opacity: 0; }
-}
-
-/* ── The fold's lede and the Start here row ─────────────────────────────
-   One plain sentence above the search field, and six hand-picked tools under
-   it, so a first visit gets a recommendation before it gets a taxonomy. The
-   row is plain links in a quiet strip: no card chrome, no accents, nothing
-   that moves. It leaves with the rest of the browse surface during a search
-   or a view (see "Search is a mode, not a filter"). */
-.fold-lede {
-  margin: 0 0 12px;
-  font-size: clamp(1rem, 1.6vw, 1.125rem);
-  line-height: 1.45;
-  color: var(--text-primary);
-}
-.start-here {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px 14px;
-  margin: 0 0 16px;
-}
-.start-here__label {
-  margin: 0;
-  font-size: .75rem;
-  font-weight: 800;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-.start-here__list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  flex: 1 1 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.start-here__list a {
-  display: grid;
-  gap: 2px;
-  min-height: 44px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.12);
-  background: rgba(255,255,255,.03);
-  color: var(--text-primary);
-  text-decoration: none;
-  transition: border-color .2s, background-color .2s;
-}
-.start-here__list a:hover {
-  border-color: rgba(255,255,255,.34);
-  background: rgba(255,255,255,.06);
-}
-.start-here__list a:focus-visible {
-  outline: 2px solid #c084fc;
-  outline-offset: 2px;
-}
-.start-here__list b { font-size: .9375rem; font-weight: 700; }
-.start-here__list span { font-size: .8125rem; color: var(--text-secondary); }
-@media (max-width: 1023px) {
-  .start-here__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 520px) {
-  .start-here__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .start-here__list span { display: none; }
 }

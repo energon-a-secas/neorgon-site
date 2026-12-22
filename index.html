@@ -49,6 +49,7 @@
   </script>
   <link rel="stylesheet" href="https://cdn.neorgon.org/v1.0.0/styles/base.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/fold.css">
   <!-- Each category's accent and icon, generated from the registry by
        tools/build-categories.py -->
   <link rel="stylesheet" href="css/categories.css">
@@ -248,6 +249,7 @@
     <!-- One sentence of what the hub is, for a visitor who has never heard of
          Neorgon. It names what the tools are like, never how many (D11). -->
     <p class="fold-lede">Small, free tools that each do one job. No sign-up, nothing to install.</p>
+    <p class="fold-shelf">This is the workshop. Ruche, Cerebrotrust and Anvil sit on the shelf: <a href="https://neorgon.org/">neorgon.org</a></p>
     <div class="hero-search-wrap">
       <input class="hero-search" id="heroSearch" type="text" placeholder="Find a tool: org chart, kanji, on-call…" aria-label="Search tools" autocomplete="off" spellcheck="false">
       <svg class="hero-search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -255,20 +257,28 @@
       <span class="search-hint" aria-hidden="true">/</span>
     </div>
 
-    <!-- Start here: a short, hand-picked row for a first visit, so the first
-         screen recommends something instead of only sorting. Plain links, not
-         .site-card, so nothing here is counted, cloned or searched twice.
-         Hidden while a search or a view is on, like the rest of the browse
-         surface. Keep it to six. -->
-    <nav class="start-here" aria-labelledby="start-here-heading">
-      <h2 class="start-here__label" id="start-here-heading">Start here</h2>
-      <ul class="start-here__list">
-        <li><a href="https://infradrills.neorgon.com/"><b>Infra Drills</b><span>Break-fix drills for AWS, Kubernetes and CI</span></a></li>
-        <li><a href="https://runbook.neorgon.com/"><b>Incident Runbook</b><span>Pick an alert, get a response plan</span></a></li>
-        <li><a href="https://snippets.neorgon.com/"><b>Snippets</b><span>Shell commands you keep forgetting</span></a></li>
-        <li><a href="https://releve.neorgon.com/"><b>Releve</b><span>Price your Claude Code transcripts</span></a></li>
-        <li><a href="https://pathfinder.neorgon.com/"><b>Pathfinder</b><span>A strategy canvas that finds the gaps</span></a></li>
-        <li><a href="https://resume.neorgon.com/"><b>Resume Forge</b><span>YAML in, a clean CV out</span></a></li>
+    <!-- The visitor's own favourites, first on a return visit. Filled by
+         js/favorites.js, hidden until something is saved. The shelf with the
+         full cards is under the fold. -->
+    <nav class="fav-line" id="favLine" aria-labelledby="fav-line-heading" hidden>
+      <h2 class="jobs__label" id="fav-line-heading">Your favorites</h2>
+      <ul class="fav-line__list" id="favLineList"></ul>
+    </nav>
+
+    <!-- Jobs: six things people arrive wanting to do, each with the tools that
+         do it, in the order they help. Plain links, not .site-card, so nothing
+         here is counted, cloned or searched twice. Hidden while a search or a
+         view is on. Keep it to six jobs of three tools, and phrase each job as
+         the visitor would, never as a category. -->
+    <nav class="jobs" aria-labelledby="jobs-heading">
+      <h2 class="jobs__label" id="jobs-heading">What do you need to do?</h2>
+      <ul class="jobs__list">
+        <li class="job" data-job="devops"><h3 class="job__name">Something broke in production</h3><p class="job__tools"><a href="https://runbook.neorgon.com/">Incident Runbook</a><a href="https://snippets.neorgon.com/">Snippets</a><a href="https://infradrills.neorgon.com/">Infra Drills</a></p></li>
+        <li class="job" data-job="planning"><h3 class="job__name">Map a team and plan its quarter</h3><p class="job__tools"><a href="https://rama.neorgon.com/">Rama</a><a href="https://floorplan.neorgon.com/">Floorplan</a><a href="https://reparto.neorgon.com/">Reparto</a></p></li>
+        <li class="job" data-job="careers"><h3 class="job__name">Apply for a job</h3><p class="job__tools"><a href="https://resume.neorgon.com/">Resume Forge</a><a href="https://playbook.neorgon.com/">Playbook</a><a href="https://mettle.neorgon.com/">Mettle</a></p></li>
+        <li class="job" data-job="ai"><h3 class="job__name">See what an AI agent did and cost</h3><p class="job__tools"><a href="https://dossier.neorgon.com/">Dossier</a><a href="https://releve.neorgon.com/">Releve</a><a href="https://glassbox.neorgon.com/">Glass Box</a></p></li>
+        <li class="job" data-job="learning"><h3 class="job__name">Learn to read Japanese</h3><p class="job__tools"><a href="https://yomu.neorgon.com/">Yomu</a><a href="https://runcible.neorgon.com/">Runcible</a><a href="https://rappel.neorgon.com/">Rappel</a></p></li>
+        <li class="job" data-job="studio"><h3 class="job__name">Make a deck, a collage or a preview image</h3><p class="job__tools"><a href="https://slides.neorgon.com/">Presentation Sage</a><a href="https://mosaic.neorgon.com/">Mosaic</a><a href="https://ogstudio.neorgon.com/">OG Studio</a></p></li>
       </ul>
     </nav>
 
@@ -516,7 +526,7 @@
       <div class="sites-grid">
 
       <!-- Incident Runbook -->
-      <a class="site-card" data-card-id="runbook" data-keywords="incident alert response on-call checklist" data-added="2026-08-03"
+      <a class="site-card" data-card-id="runbook" data-keywords="incident alert response on-call checklist outage down 502 rollback escalate postmortem" data-added="2026-08-03"
          href="https://runbook.neorgon.com/"
          style="--card-glow: rgba(236,72,153,.3); --card-glow-border: rgba(236,72,153,.35); --card-accent: #ec4899;">
         <div class="card-content">
@@ -526,7 +536,7 @@
           </div>
           <div class="card-domain">runbook.neorgon.com</div>
           <h3 class="card-name">Incident Runbook</h3>
-          <div class="card-desc">Pick an alert, get a curated response plan. Links the right drill, snippet, hardening guide, and scanner.</div>
+          <div class="card-desc">Search a symptom or an alert and go straight to first moves, rollback and escalation. The full on-call manual sits under it.</div>
           <div class="card-tags">
             <span class="card-tag">On-call</span>
             <span class="card-tag">Security</span>
@@ -714,7 +724,7 @@
       </a>
 
       <!-- Glass Box -->
-      <a class="site-card" data-card-id="glassbox" data-keywords="claude architect certification exam agent loop subagents coordinator mcp anti-patterns planning mode config claude.md under the hood simulation" data-added="2026-08-05"
+      <a class="site-card" data-card-id="glassbox" data-keywords="fde forward deployed engineer claude architect certification exam agent loop subagents coordinator mcp anti-patterns planning mode config claude.md under the hood simulation" data-added="2026-08-05"
          href="https://glassbox.neorgon.com/"
          style="--card-glow: rgba(204,120,92,.3); --card-glow-border: rgba(204,120,92,.35); --card-accent: #cc785c;">
         <div class="card-content">
@@ -724,7 +734,7 @@
           </div>
           <div class="card-domain">glassbox.neorgon.com</div>
           <h3 class="card-name">Glass Box</h3>
-          <div class="card-desc">Click through simulated Claude runs to see tokens, agent loops, subagents, MCP and planning mode, then drill scored practice questions. Study fuel for the Architect exam.</div>
+          <div class="card-desc">Study labs for the Claude Architect exam: step through simulated runs of tokens, agent loops, subagents and MCP, then drill scored questions. A separate track covers forward deployed engineering.</div>
           <div class="card-tags">
             <span class="card-tag">Claude</span>
             <span class="card-tag">Agents</span>
@@ -1256,7 +1266,7 @@
       </a>
 
       <!-- Runcible -->
-      <a class="site-card" data-card-id="runcible" data-keywords="book primer japanese kana hiragana katakana songs lyrics loanwords grammar kanji tutor learn language diamond age" data-added="2026-09-04"
+      <a class="site-card" data-card-id="runcible" data-keywords="piano music keyboard notes sheet book primer japanese kana hiragana katakana songs lyrics loanwords grammar kanji tutor learn language diamond age" data-added="2026-09-04"
          href="https://runcible.neorgon.com/"
          style="--card-glow: rgba(225,29,72,.3); --card-glow-border: rgba(225,29,72,.35); --card-accent: #e11d48;">
         <div class="card-content">
@@ -1266,7 +1276,7 @@
           </div>
           <div class="card-domain">runcible.neorgon.com</div>
           <h3 class="card-name">Runcible</h3>
-          <div class="card-desc">A book that teaches back. Graded chapters, drills, games and a scheduler, Japanese first, with progress that stays on your device.</div>
+          <div class="card-desc">Books that teach back: Japanese and piano, in graded chapters with drills, games and a review scheduler. Progress stays on your device.</div>
           <div class="card-tags">
             <span class="card-tag">Japanese</span>
             <span class="card-tag">Kana</span>
@@ -2136,15 +2146,35 @@
         </div>
       </a>
 
+      <!-- Pashari for iPhone: its page is the help and privacy page -->
+      <a class="site-card app-card" data-card-id="app-pashari" data-keywords="scan scanner document pdf ocr sign redact merge iphone app store escaner documentos" data-added="2026-12-03"
+         href="https://apps.neorgon.com/pashari/"
+         style="--card-glow: rgba(31,84,143,.3); --card-glow-border: rgba(31,84,143,.35); --card-accent: #1f548f;">
+        <div class="card-content">
+          <div class="card-top">
+            <div class="card-icon-wrap card-icon-wrap--app"><img class="card-app-icon" src="/assets/apps/pashari.webp" alt="" width="42" height="42" loading="lazy" decoding="async"></div>
+            <span class="card-platform">iPhone</span>
+            <svg class="card-arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </div>
+          <div class="card-domain">apps.neorgon.com/pashari</div>
+          <h3 class="card-name">Pashari</h3>
+          <div class="card-desc">Scan paper on your iPhone, search the text inside it, and sign, redact or merge PDFs without sending them anywhere.</div>
+          <div class="card-tags">
+            <span class="card-tag">Scanner</span>
+            <span class="card-tag">PDF</span>
+            <span class="card-tag">Private</span>
+          </div>
+        </div>
+      </a>
+
       <!-- Celular Listo for Android: its page is the help and install page -->
-      <a class="site-card app-card" data-card-id="app-celular-listo" data-status="soon" data-keywords="android phone settings older adult accessibility family"
+      <a class="site-card app-card" data-card-id="app-celular-listo" data-added="2026-12-03" data-keywords="android phone settings older adult accessibility family"
          href="https://apps.neorgon.com/celular-listo/"
          style="--card-glow: rgba(11,107,99,.3); --card-glow-border: rgba(11,107,99,.35); --card-accent: #0b6b63;">
         <div class="card-content">
           <div class="card-top">
             <div class="card-icon-wrap card-icon-wrap--app"><img class="card-app-icon" src="/assets/apps/celular-listo.webp" alt="" width="42" height="42" loading="lazy" decoding="async"></div>
             <span class="card-platform">Android</span>
-            <span class="soon-badge">Soon</span>
             <svg class="card-arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
           </div>
           <div class="card-domain">apps.neorgon.com/celular-listo</div>
@@ -2154,6 +2184,28 @@
             <span class="card-tag">Settings</span>
             <span class="card-tag">Family</span>
             <span class="card-tag">Accessibility</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Cerquita for Android: coming soon, its page is up -->
+      <a class="site-card app-card" data-card-id="app-cerquita" data-keywords="android launcher home screen older adult elderly grandparents caregiver family abuelos" data-status="soon"
+         href="https://apps.neorgon.com/cerquita/"
+         style="--card-glow: rgba(31,95,173,.3); --card-glow-border: rgba(31,95,173,.35); --card-accent: #1f5fad;">
+        <div class="card-content">
+          <div class="card-top">
+            <div class="card-icon-wrap card-icon-wrap--app"><img class="card-app-icon" src="/assets/apps/cerquita.webp" alt="" width="42" height="42" loading="lazy" decoding="async"></div>
+            <span class="card-platform">Android</span>
+            <span class="soon-badge">Soon</span>
+            <svg class="card-arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </div>
+          <div class="card-domain">apps.neorgon.com/cerquita</div>
+          <h3 class="card-name">Cerquita</h3>
+          <div class="card-desc">A simple home screen for an older adult: big contacts to call, and a clear warning when the sound or Wi-Fi gets switched off.</div>
+          <div class="card-tags">
+            <span class="card-tag">Family</span>
+            <span class="card-tag">Accessibility</span>
+            <span class="card-tag">Calls</span>
           </div>
         </div>
       </a>
@@ -2556,6 +2608,7 @@
 
 </div>
 
+<script defer src="js/search-match.js"></script>
 <script defer src="js/search.js"></script>
 <script defer src="js/starfield.js"></script>
 <script defer src="js/codes.js"></script>
